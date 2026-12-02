@@ -40,38 +40,38 @@
       "10": "Администрация Anireil",
       "11": "Чистка и поддержание активности"
     },
-    "sourceRevision": "ab64b9ff2ff77bd2",
+    "sourceRevision": "65cb6522c5a68760",
     "publication": {
-      "edition": 3,
-      "revisionId": "2df8d5e58bbc16bc",
-      "updatedAt": "2026-11-18T15:34:14.000Z",
-      "generatedAt": "2026-11-18T15:34:14.000Z",
-      "sourceRevision": "ab64b9ff2ff77bd2",
+      "edition": 4,
+      "revisionId": "ec7253b73c5af35a",
+      "updatedAt": "2026-12-02T07:32:51.000Z",
+      "generatedAt": "2026-12-02T07:32:51.000Z",
+      "sourceRevision": "65cb6522c5a68760",
       "changedDocuments": [
         "codex"
       ],
       "summary": "Обновлены документы: Кодекс.",
       "documents": {
         "constitution": {
-          "edition": 3,
+          "edition": 4,
           "revisionId": "5b373ac021eba30c",
-          "updatedAt": "2026-11-18T15:34:14.000Z",
+          "updatedAt": "2026-12-02T07:32:51.000Z",
           "changeCount": 0,
-          "summary": "Содержание документа не менялось; он включён в общую редакцию № 3."
+          "summary": "Содержание документа не менялось; он включён в общую редакцию № 4."
         },
         "codex": {
-          "edition": 3,
-          "revisionId": "fdc6ee68f82f0490",
-          "updatedAt": "2026-11-18T15:34:14.000Z",
-          "changeCount": 24,
-          "summary": "добавлено: 4 · изменено: 20."
+          "edition": 4,
+          "revisionId": "b21c2b4f11099362",
+          "updatedAt": "2026-12-02T07:32:51.000Z",
+          "changeCount": 23,
+          "summary": "изменено: 22 · удалено: 1."
         },
         "prohibitions": {
-          "edition": 3,
+          "edition": 4,
           "revisionId": "f7e5b9f2aad4c936",
-          "updatedAt": "2026-11-18T15:34:14.000Z",
+          "updatedAt": "2026-12-02T07:32:51.000Z",
           "changeCount": 0,
-          "summary": "Содержание документа не менялось; он включён в общую редакцию № 3."
+          "summary": "Содержание документа не менялось; он включён в общую редакцию № 4."
         }
       }
     }
