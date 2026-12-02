@@ -35,7 +35,7 @@ test('document navigation keeps the active item and current page semantics in sy
 
 test('new visitors receive guidance pointing participants to the Codex', () => {
   assert.match(indexHtml, /Правила для участников находятся в разделе «Кодекс»/);
-  assert.match(indexHtml, /class="participant-rules-notice-link" href="#codex"/);
+  assert.match(indexHtml, /class="participant-rules-notice-link" href="#codex" data-doc-link="codex"/);
   assert.match(appJs, /anireil-rules-participant-notice-dismissed/);
   assert.match(appJs, /showParticipantRulesNotice\(\)/);
 });
