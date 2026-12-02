@@ -211,3 +211,16 @@ test('article bookmarks are persisted locally and exposed through the archive UI
   assert.match(css, /\.bookmark-entry-remove/);
   assert.match(css, /@media print[\s\S]*?\.article-bookmark\s*\{[\s\S]*?display:\s*none/s);
 });
+
+test('Codex articles collapse and expand accessibly, direct links reveal them, and print keeps them visible', () => {
+  assert.match(script, /function setArticleExpanded\(card, expanded\)/);
+  assert.match(script, /className = 'article-toggle'/);
+  assert.match(script, /aria-expanded/);
+  assert.match(script, /aria-controls/);
+  assert.match(script, /toggle\.addEventListener\('click'/);
+  assert.match(script, /content\.hidden = !expanded/);
+  assert.match(script, /setArticleExpanded\(target, true\)/);
+
+  assert.match(css, /\.article-content\[hidden\]\s*\{[\s\S]*?display:\s*none\s*!important/s);
+  assert.match(css, /@media print[\s\S]*?\.article-content\[hidden\]\s*\{[\s\S]*?display:\s*block\s*!important/s);
+});

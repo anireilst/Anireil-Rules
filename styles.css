@@ -4814,3 +4814,128 @@ body::before {
     display: none !important;
   }
 }
+
+/* === COLLAPSIBLE RULE ARTICLES === */
+.article-card h4 {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.article-toggle {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.article-toggle .article-title-wrap {
+  flex: 1 1 auto;
+}
+
+.article-heading {
+  min-width: 0;
+  color: #e5e9ec;
+  font-size: 0.94rem;
+  font-weight: 720;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition: color 180ms ease;
+}
+
+.article-toggle:hover .article-heading {
+  color: #ffffff;
+}
+
+.article-toggle:focus-visible {
+  outline: 2px solid rgba(105, 119, 132, 0.72);
+  outline-offset: 5px;
+  border-radius: 5px;
+}
+
+.article-toggle-chevron {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(74, 84, 94, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.27);
+  color: #59636c;
+  font-size: 1.15rem;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.article-card.is-expanded .article-toggle-chevron {
+  transform: rotate(180deg);
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(74, 84, 94, 0.25);
+}
+
+.article-card.is-expanded {
+  border-color: rgba(101, 114, 126, 0.25);
+}
+
+.article-content {
+  min-width: 0;
+  margin-top: 13px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(74, 84, 94, 0.11);
+}
+
+.article-content[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 560px) {
+  .article-card {
+    padding: 15px 14px;
+  }
+
+  .article-toggle {
+    gap: 9px;
+  }
+
+  .article-toggle .article-title-wrap {
+    gap: 7px;
+  }
+
+  .article-toggle-chevron {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-heading,
+  .article-toggle-chevron {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .article-content[hidden] {
+    display: block !important;
+  }
+
+  .article-toggle {
+    cursor: default;
+  }
+
+  .article-toggle-chevron {
+    display: none !important;
+  }
+}
+

@@ -600,6 +600,18 @@ function createBookmarkButton(documentId, articleId) {
   return button;
 }
 
+function setArticleExpanded(card, expanded) {
+  if (!card) return;
+
+  const toggle = card.querySelector('.article-toggle');
+  const content = card.querySelector('.article-content');
+  if (!toggle || !content) return;
+
+  toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  content.hidden = !expanded;
+  card.classList.toggle('is-expanded', expanded);
+}
+
 function createArticleCard(article) {
   const card = document.createElement('article');
   card.className = 'article-card';
@@ -609,17 +621,45 @@ function createArticleCard(article) {
   const head = document.createElement('div');
   head.className = 'article-head';
 
-  const titleWrap = document.createElement('div');
+  const heading = document.createElement('h4');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'article-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute(
+    'aria-label',
+    'Показать или скрыть статью ' + article.id + ': ' + article.title
+  );
+
+  const contentId = 'article-content-' +
+    state.currentDocument + '-' +
+    article.id.replace(/[^a-zA-Z0-9_-]/g, '-');
+  toggle.setAttribute('aria-controls', contentId);
+
+  const titleWrap = document.createElement('span');
   titleWrap.className = 'article-title-wrap';
 
   const id = document.createElement('span');
   id.className = 'article-id';
   id.textContent = article.id;
 
-  const title = document.createElement('h4');
+  const title = document.createElement('span');
+  title.className = 'article-heading';
   title.textContent = article.title;
 
+  const chevron = document.createElement('span');
+  chevron.className = 'article-toggle-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '⌄';
+
   titleWrap.append(id, title);
+  toggle.append(titleWrap, chevron);
+  heading.append(toggle);
+
+  toggle.addEventListener('click', function () {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    setArticleExpanded(card, !expanded);
+  });
 
   const copy = document.createElement('button');
   copy.type = 'button';
@@ -641,12 +681,17 @@ function createArticleCard(article) {
     copy
   );
 
-  head.append(titleWrap, actions);
+  head.append(heading, actions);
+  card.append(head);
+
+  const content = document.createElement('div');
+  content.className = 'article-content';
+  content.id = contentId;
+  content.hidden = true;
 
   const text = document.createElement('p');
   text.textContent = article.text;
-
-  card.append(head, text);
+  content.append(text);
 
   if (article.sanctions) {
     const sanctions = document.createElement('div');
@@ -659,7 +704,7 @@ function createArticleCard(article) {
     value.textContent = article.sanctions;
 
     sanctions.append(label, value);
-    card.append(sanctions);
+    content.append(sanctions);
   }
 
   if (article.severity) {
@@ -668,9 +713,10 @@ function createArticleCard(article) {
     badge.textContent =
       'Уровень ' + article.severity + ' — ' +
       (state.data.meta.prohibitionSeverity[String(article.severity)] || 'Без подписи');
-    card.append(badge);
+    content.append(badge);
   }
 
+  card.append(content);
   return card;
 }
 
@@ -1076,6 +1122,8 @@ function highlightCurrentArticle() {
 
   const target = document.getElementById(articleAnchor(state.currentDocument, state.currentArticle));
   if (!target) return;
+
+  setArticleExpanded(target, true);
 
   requestAnimationFrame(function () {
     target.classList.add('targeted');
