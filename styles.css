@@ -4943,6 +4943,10 @@ body::before {
 
 
 /* === MOBILE DOCUMENT BAR & PARTICIPANT GUIDANCE === */
+.participant-rules-notice[hidden] {
+  display: none !important;
+}
+
 .participant-rules-notice {
   margin: 0 0 18px;
   padding: 17px 18px;
