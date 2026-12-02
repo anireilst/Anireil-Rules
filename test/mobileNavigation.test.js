@@ -23,7 +23,7 @@ test('main page exposes all three documents in the mobile bottom navigation', ()
 test('history page also provides direct mobile access to all documents', () => {
   assert.match(historyHtml, /class="mobile-document-nav"/);
   for (const id of documentIds) {
-    assert.match(historyHtml, new RegExp('index\.html#' + id));
+    assert.ok(historyHtml.includes('./index.html#' + id));
   }
 });
 
@@ -44,4 +44,5 @@ test('mobile navigation is fixed, safe-area aware, and hidden from print layouts
   assert.match(styles, /position:\s*fixed/);
   assert.match(styles, /env\(safe-area-inset-bottom/);
   assert.match(styles, /@media print[\s\S]*?\.mobile-document-nav[\s\S]*?display:\s*none/);
+  assert.ok(styles.includes('.participant-rules-notice[hidden] {\\n  display: none !important;'));
 });
