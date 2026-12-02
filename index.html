@@ -97,6 +97,16 @@
     </aside>
 
     <main class="reader">
+      <aside id="participantRulesNotice" class="participant-rules-notice" aria-label="Информация о документах" hidden>
+        <span class="participant-rules-notice-mark" aria-hidden="true">i</span>
+        <div class="participant-rules-notice-copy">
+          <strong>Правила для участников находятся в разделе «Кодекс».</strong>
+          <p>Конституция закрепляет основные принципы и права, а Индекс запретов содержит перечень нарушений и уровней тяжести.</p>
+        </div>
+        <a class="participant-rules-notice-link" href="#codex" data-doc-link="codex">Открыть Кодекс</a>
+        <button class="participant-rules-notice-close" type="button" aria-label="Закрыть уведомление">×</button>
+      </aside>
+
       <section class="document-hero" aria-labelledby="documentTitle">
         <div class="document-hero-copy">
           <div class="document-meta-line">
@@ -183,6 +193,21 @@
       </footer>
     </main>
   </div>
+
+  <nav class="mobile-document-nav" aria-label="Разделы базы правил">
+    <a class="mobile-doc-tab" href="#constitution" data-doc-link="constitution">
+      <span class="mobile-doc-tab-index">01</span>
+      <span class="mobile-doc-tab-label">Конституция</span>
+    </a>
+    <a class="mobile-doc-tab" href="#codex" data-doc-link="codex">
+      <span class="mobile-doc-tab-index">02</span>
+      <span class="mobile-doc-tab-label">Кодекс</span>
+    </a>
+    <a class="mobile-doc-tab" href="#prohibitions" data-doc-link="prohibitions">
+      <span class="mobile-doc-tab-index">03</span>
+      <span class="mobile-doc-tab-label">Индекс запретов</span>
+    </a>
+  </nav>
 
   <dialog id="searchDialog" class="search-dialog" aria-labelledby="searchDialogTitle">
     <div class="search-dialog-shell">

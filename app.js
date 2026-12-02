@@ -54,7 +54,8 @@ const elements = {
   sidebar: document.querySelector('#sidebar'),
   sidebarClose: document.querySelector('#sidebarClose'),
   mobileBackdrop: document.querySelector('#mobileBackdrop'),
-  toast: document.querySelector('#toast')
+  toast: document.querySelector('#toast'),
+  participantRulesNotice: document.querySelector('#participantRulesNotice')
 };
 
 const documentCodes = {
@@ -247,7 +248,14 @@ function renderDocumentSwitcher() {
   });
 
   document.querySelectorAll('[data-doc-link]').forEach(function (link) {
-    link.classList.toggle('active', link.dataset.docLink === state.currentDocument);
+    const isActive = link.dataset.docLink === state.currentDocument;
+    link.classList.toggle('active', isActive);
+
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
   });
 }
 
@@ -1293,6 +1301,36 @@ window.addEventListener('storage', function (event) {
   }
 });
 
+function showParticipantRulesNotice() {
+  const notice = elements.participantRulesNotice;
+  if (!notice) return;
+
+  const storageKey = 'anireil-rules-participant-notice-dismissed';
+  try {
+    if (window.sessionStorage.getItem(storageKey) === '1') return;
+  } catch (error) {
+    // Storage may be unavailable in private or restricted browser contexts.
+  }
+
+  function dismiss() {
+    notice.hidden = true;
+
+    try {
+      window.sessionStorage.setItem(storageKey, '1');
+    } catch (error) {
+      // The notice still closes for the current page even without storage.
+    }
+  }
+
+  const closeButton = notice.querySelector('.participant-rules-notice-close');
+  const codexLink = notice.querySelector('.participant-rules-notice-link');
+
+  if (closeButton) closeButton.addEventListener('click', dismiss, { once: true });
+  if (codexLink) codexLink.addEventListener('click', dismiss, { once: true });
+
+  notice.hidden = false;
+}
+
 async function loadRules() {
   try {
     const response = await fetch('./data/rules.json', { cache: 'no-store' });
@@ -1308,6 +1346,7 @@ async function loadRules() {
     state.currentArticle = route.article;
 
     renderCurrentDocument();
+    showParticipantRulesNotice();
 
     if (state.currentArticle) {
       highlightCurrentArticle();
