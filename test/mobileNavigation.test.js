@@ -44,5 +44,8 @@ test('mobile navigation is fixed, safe-area aware, and hidden from print layouts
   assert.match(styles, /position:\s*fixed/);
   assert.match(styles, /env\(safe-area-inset-bottom/);
   assert.match(styles, /@media print[\s\S]*?\.mobile-document-nav[\s\S]*?display:\s*none/);
-  assert.ok(styles.includes('.participant-rules-notice[hidden] {\\n  display: none !important;'));
+  const hiddenNoticeStart = styles.indexOf('.participant-rules-notice[hidden] {');
+  assert.notEqual(hiddenNoticeStart, -1);
+  const hiddenNoticeEnd = styles.indexOf('}', hiddenNoticeStart);
+  assert.ok(styles.slice(hiddenNoticeStart, hiddenNoticeEnd).includes('display: none !important;'));
 });
