@@ -23,25 +23,25 @@ test('main page exposes all three documents in the mobile bottom navigation', ()
 test('history page also provides direct mobile access to all documents', () => {
   assert.match(historyHtml, /class="mobile-document-nav"/);
   for (const id of documentIds) {
-    assert.match(historyHtml, new RegExp('index\\.html#' + id));
+    assert.match(historyHtml, new RegExp('index\.html#' + id));
   }
 });
 
 test('document navigation keeps the active item and current page semantics in sync', () => {
-  assert.match(appJs, /link\\.classList\\.toggle\\('active', isActive\\)/);
-  assert.match(appJs, /link\\.setAttribute\\('aria-current', 'page'\\)/);
-  assert.match(appJs, /link\\.removeAttribute\\('aria-current'\\)/);
+  assert.match(appJs, /link\.classList\.toggle\('active', isActive\)/);
+  assert.match(appJs, /link\.setAttribute\('aria-current', 'page'\)/);
+  assert.match(appJs, /link\.removeAttribute\('aria-current'\)/);
 });
 
 test('new visitors receive guidance pointing participants to the Codex', () => {
   assert.match(indexHtml, /Правила для участников находятся в разделе «Кодекс»/);
   assert.match(indexHtml, /class="participant-rules-notice-link" href="#codex"/);
   assert.match(appJs, /anireil-rules-participant-notice-dismissed/);
-  assert.match(appJs, /showParticipantRulesNotice\\(\\)/);
+  assert.match(appJs, /showParticipantRulesNotice\(\)/);
 });
 
 test('mobile navigation is fixed, safe-area aware, and hidden from print layouts', () => {
-  assert.match(styles, /position:\\s*fixed/);
-  assert.match(styles, /env\\(safe-area-inset-bottom/);
-  assert.match(styles, /@media print[\\s\\S]*?\\.mobile-document-nav[\\s\\S]*?display:\\s*none/);
+  assert.match(styles, /position:\s*fixed/);
+  assert.match(styles, /env\(safe-area-inset-bottom/);
+  assert.match(styles, /@media print[\s\S]*?\.mobile-document-nav[\s\S]*?display:\s*none/);
 });
