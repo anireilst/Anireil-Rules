@@ -1332,7 +1332,8 @@ function showParticipantRulesNotice() {
 
 async function loadRules() {
   try {
-    const apiBase = (document.querySelector('meta[name="rules-api-url"]')?.content || '').replace(/\\/+$/, '');
+    let apiBase = (document.querySelector('meta[name="rules-api-url"]')?.content || '').trim();
+    while (apiBase.endsWith('/')) apiBase = apiBase.slice(0, -1);
     if (!apiBase) throw new Error('Не настроен адрес сервера базы правил.');
     const response = await fetch(apiBase + '/api/rules', { cache: 'no-store' });
     if (!response.ok) throw new Error('Rules data request failed');
