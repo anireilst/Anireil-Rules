@@ -33,7 +33,6 @@ const elements = {
   printDocument: document.querySelector('#printDocument'),
   searchDocumentFilter: document.querySelector('#searchDocumentFilter'),
   searchSectionFilter: document.querySelector('#searchSectionFilter'),
-  searchSeverityFilter: document.querySelector('#searchSeverityFilter'),
   searchArticleFilter: document.querySelector('#searchArticleFilter'),
   clearSearchFilters: document.querySelector('#clearSearchFilters'),
   dialogSearchSummary: document.querySelector('#dialogSearchSummary'),
@@ -925,7 +924,6 @@ function searchRules(query, filters) {
   const hasFilters = Boolean(
     activeFilters.documentId ||
     activeFilters.sectionKey ||
-    activeFilters.severity ||
     activeFilters.articleId
   );
 
@@ -959,7 +957,6 @@ function searchRules(query, filters) {
       if (!item.matchesAll) return false;
       if (activeFilters.documentId && item.documentId !== activeFilters.documentId) return false;
       if (activeFilters.sectionKey && item.sectionKey !== activeFilters.sectionKey) return false;
-      if (activeFilters.severity && String(item.severity || '') !== activeFilters.severity) return false;
       if (activeFilters.articleId && !normalize(item.id).includes(normalize(activeFilters.articleId))) return false;
       return true;
     })
@@ -1042,7 +1039,6 @@ function getAdvancedSearchFilters() {
   return {
     documentId: elements.searchDocumentFilter.value,
     sectionKey: elements.searchSectionFilter.value,
-    severity: elements.searchSeverityFilter.value,
     articleId: elements.searchArticleFilter.value
   };
 }
@@ -1223,17 +1219,12 @@ elements.searchSectionFilter.addEventListener('change', function () {
   renderDialogSearch(elements.dialogSearchInput.value);
 });
 
-elements.searchSeverityFilter.addEventListener('change', function () {
-  renderDialogSearch(elements.dialogSearchInput.value);
-});
-
 elements.searchArticleFilter.addEventListener('input', function () {
   renderDialogSearch(elements.dialogSearchInput.value);
 });
 
 elements.clearSearchFilters.addEventListener('click', function () {
   elements.searchDocumentFilter.value = '';
-  elements.searchSeverityFilter.value = '';
   elements.searchArticleFilter.value = '';
   renderSearchSectionFilter();
   renderDialogSearch(elements.dialogSearchInput.value);
