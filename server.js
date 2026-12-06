@@ -188,11 +188,7 @@ function toPublicRules(document) {
       publication
     },
     bpa: {
-      chapters: document.chapters.map((chapter) => ({
-        chapter: chapter.number,
-        title: chapter.title,
-        articles: chapter.articles
-      }))
+      chapters: document.chapters
     }
   };
 }
