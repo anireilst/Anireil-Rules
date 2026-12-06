@@ -2,7 +2,7 @@ const bookmarkStore = window.AnireilBookmarks;
 
 const state = {
   data: null,
-  currentDocument: 'constitution',
+  currentDocument: 'bpa',
   currentArticle: null,
   searchIndex: [],
   bookmarks: [],
