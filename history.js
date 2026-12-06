@@ -364,6 +364,16 @@ function renderDocument() {
     return;
   }
 
+  if (!documentHistory.revisions || !documentHistory.revisions.length) {
+    elements.status.hidden = false;
+    elements.status.textContent = 'Опубликованных редакций пока нет.';
+    elements.stats.replaceChildren();
+    renderTimeline(documentHistory);
+    elements.documentCount.textContent = '01';
+    elements.lastSync.textContent = 'Архив ожидает первой публикации.';
+    return;
+  }
+
   elements.status.hidden = true;
   renderStats(documentHistory);
   renderTimeline(documentHistory);
