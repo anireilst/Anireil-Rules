@@ -1,6 +1,8 @@
 'use strict';
 
-const API_BASE = (document.querySelector('meta[name="rules-api-url"]')?.content || '').replace(/\\/+$/, '');
+let API_BASE = (document.querySelector('meta[name="rules-api-url"]')?.content || '').trim();
+
+while (API_BASE.endsWith('/')) API_BASE = API_BASE.slice(0, -1);
 
 const state = {
   data: null,
