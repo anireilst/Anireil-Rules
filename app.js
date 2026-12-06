@@ -59,9 +59,7 @@ const elements = {
 };
 
 const documentCodes = {
-  constitution: 'AR-CN',
-  codex: 'AR-CX',
-  prohibitions: 'AR-PI'
+  bpa: 'AR-BPA'
 };
 
 function getDocumentMeta(id) {
@@ -71,6 +69,9 @@ function getDocumentMeta(id) {
 }
 
 function getDocumentSections(id) {
+  if (id === 'bpa') return state.data.bpa.chapters.map(function (chapter) {
+    return { chapter: chapter.number, title: chapter.title, articles: chapter.articles };
+  });
   if (id === 'constitution') return state.data.constitution;
   if (id === 'codex') return state.data.codex;
 
@@ -167,7 +168,7 @@ function pluralize(number, one, few, many) {
 
 function parseRoute() {
   const raw = decodeURIComponent(window.location.hash.replace(/^#/, ''));
-  if (!raw) return { document: 'constitution', article: null };
+  if (!raw) return { document: 'bpa', article: null };
 
   const parts = raw.split('/');
   const valid = state.data.meta.documents.some(function (item) {
@@ -175,7 +176,7 @@ function parseRoute() {
   });
 
   return {
-    document: valid ? parts[0] : 'constitution',
+    document: valid ? parts[0] : 'bpa',
     article: valid && parts[1] ? parts.slice(1).join('/') : null
   };
 }
@@ -232,9 +233,7 @@ function renderDocumentSwitcher() {
     subtitle.textContent =
       doc.id === 'constitution'
         ? 'Основной документ'
-        : doc.id === 'codex'
-          ? 'Правила поведения'
-          : 'Перечень нарушений';
+        : 'Единый документ';
 
     copy.append(title, subtitle);
     button.append(docIndex, copy);
@@ -1333,7 +1332,9 @@ function showParticipantRulesNotice() {
 
 async function loadRules() {
   try {
-    const response = await fetch('./data/rules.json', { cache: 'no-store' });
+    const apiBase = (document.querySelector('meta[name="rules-api-url"]')?.content || '').replace(/\\/+$/, '');
+    if (!apiBase) throw new Error('Не настроен адрес сервера базы правил.');
+    const response = await fetch(apiBase + '/api/rules', { cache: 'no-store' });
     if (!response.ok) throw new Error('Rules data request failed');
 
     state.data = await response.json();
@@ -1346,7 +1347,6 @@ async function loadRules() {
     state.currentArticle = route.article;
 
     renderCurrentDocument();
-    showParticipantRulesNotice();
 
     if (state.currentArticle) {
       highlightCurrentArticle();
