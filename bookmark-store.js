@@ -12,7 +12,7 @@
   }
 })(typeof window !== 'undefined' ? window : null, function createBookmarkStore() {
   const STORAGE_KEY = 'anireil-rules.bookmarks.v1';
-  const DOCUMENT_IDS = new Set(['constitution', 'codex', 'prohibitions']);
+  const DOCUMENT_IDS = new Set(['bpa', 'constitution', 'codex', 'prohibitions']);
   const ARTICLE_ID_PATTERN = /^[A-Za-zА-Яа-яЁё0-9._-]{1,80}$/;
 
   function normalizeBookmark(value) {
