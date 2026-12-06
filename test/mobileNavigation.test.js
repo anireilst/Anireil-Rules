@@ -11,16 +11,16 @@ const historyHtml = fs.readFileSync(path.join(root, 'history.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 
-const documentIds = ['constitution', 'codex', 'prohibitions'];
+const documentIds = ['bpa'];
 
-test('main page exposes all three documents in the mobile bottom navigation', () => {
+test('main page exposes the unified BPA document in mobile navigation', () => {
   assert.match(indexHtml, /class="mobile-document-nav"/);
   for (const id of documentIds) {
     assert.match(indexHtml, new RegExp('data-doc-link="' + id + '"'));
   }
 });
 
-test('history page also provides direct mobile access to all documents', () => {
+test('history page provides direct mobile access to BPA', () => {
   assert.match(historyHtml, /class="mobile-document-nav"/);
   for (const id of documentIds) {
     assert.ok(historyHtml.includes('./index.html#' + id));
@@ -33,9 +33,9 @@ test('document navigation keeps the active item and current page semantics in sy
   assert.match(appJs, /link\.removeAttribute\('aria-current'\)/);
 });
 
-test('new visitors receive guidance pointing participants to the Codex', () => {
-  assert.match(indexHtml, /Правила для участников находятся в разделе «Кодекс»/);
-  assert.match(indexHtml, /class="participant-rules-notice-link" href="#codex" data-doc-link="codex"/);
+test('new visitors receive guidance pointing participants to the unified BPA', () => {
+  assert.match(indexHtml, /Все действующие правила собраны в Базе правил Anireil/);
+  assert.match(indexHtml, /class="participant-rules-notice-link" href="#bpa" data-doc-link="bpa"/);
   assert.match(appJs, /anireil-rules-participant-notice-dismissed/);
   assert.match(appJs, /showParticipantRulesNotice\(\)/);
 });
