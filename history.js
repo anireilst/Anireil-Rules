@@ -1,8 +1,10 @@
 'use strict';
 
+const API_BASE = (document.querySelector('meta[name="rules-api-url"]')?.content || '').replace(/\\/+$/, '');
+
 const state = {
   data: null,
-  currentDocument: 'constitution'
+  currentDocument: 'bpa'
 };
 
 const elements = {
@@ -232,7 +234,7 @@ function renderSnapshot(viewer, snapshot) {
 }
 
 async function loadSnapshot(revision, viewer) {
-  const response = await fetch('./' + revision.snapshot, { cache: 'no-store' });
+  const response = await fetch(API_BASE + '/' + revision.snapshot, { cache: 'no-store' });
   if (!response.ok) throw new Error('Не удалось загрузить архивную редакцию.');
 
   const snapshot = await response.json();
@@ -380,7 +382,7 @@ function selectDocument(documentId, updateHash) {
 
 async function loadHistory() {
   try {
-    const response = await fetch('./data/history.json', { cache: 'no-store' });
+    const response = await fetch(API_BASE + '/api/history', { cache: 'no-store' });
     if (!response.ok) throw new Error('Не удалось загрузить архив редакций.');
 
     state.data = await response.json();
@@ -388,7 +390,7 @@ async function loadHistory() {
     const requestedDocument = decodeURIComponent(window.location.hash.replace(/^#/, ''));
     const initialDocument = state.data.documents[requestedDocument]
       ? requestedDocument
-      : 'constitution';
+      : 'bpa';
 
     elements.documentFilter.addEventListener('change', function () {
       selectDocument(elements.documentFilter.value, true);
