@@ -39,7 +39,7 @@ test('draft validation allows unfinished chapter and article fields', () => {
 });
 
 test('published document requires chapters and complete articles', () => {
-  assert.match(validateDocument(makeDocument(), { requireComplete: true }) || '', /^$/);
+  assert.equal(validateDocument(makeDocument(), { requireComplete: true }), null);
   assert.match(validateDocument({ title: 'БПА', description: '', chapters: [] }, { requireComplete: true }), /хотя бы одну главу/);
 
   const incomplete = makeDocument();
@@ -49,11 +49,7 @@ test('published document requires chapters and complete articles', () => {
 
 test('chapter and article identifiers must be unique and consistent', () => {
   const duplicate = makeDocument();
-  duplicate.chapters.push({
-    number: 2,
-    title: 'Другая глава',
-    articles: [{ id: '1.1', title: 'Повтор', text: 'Текст.' }]
-  });
+  duplicate.chapters[0].articles.push({ id: '1.1', title: 'Повтор', text: 'Текст.' });
   assert.match(validateDocument(duplicate), /повторяется/);
 
   const mismatch = makeDocument();
