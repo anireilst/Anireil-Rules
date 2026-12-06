@@ -5,11 +5,15 @@
   "description": "Official responsive rules archive for Anireil",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check bookmark-store.js && node --check history.js && node --check scripts/rules-history.js && node --check scripts/sync-rules.js",
+    "check": "node --check server.js && node --check app.js && node --check bookmark-store.js && node --check history.js && node --check admin/editor.js && node --check scripts/rules-history.js && node --check scripts/sync-rules.js",
     "sync": "node scripts/sync-rules.js ./source-bot",
-    "sync:check": "node scripts/sync-rules.js ./source-bot --check"
+    "sync:check": "node scripts/sync-rules.js ./source-bot --check",
+    "start": "node server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0"
   }
 }
