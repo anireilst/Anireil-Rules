@@ -276,8 +276,8 @@ test('BPA history page loads published revisions and full snapshots from API', (
   assert.match(html, /id="historyTimeline"/);
   assert.match(script, /function renderChanges/);
   assert.match(script, /function renderSnapshot/);
-  assert.match(script, /API_BASE \\+ '\\/api\\/history'/);
-  assert.match(script, /API_BASE \\+ '\\/' \\+ revision\\.snapshot/);
+  assert.ok(script.includes("fetch(API_BASE + '/api/history'"));
+  assert.ok(script.includes("fetch(API_BASE + '/' + revision.snapshot"));
   assert.match(script, /fetch\('\.\/data\/history\.json'/);
   assert.match(styles, /DOCUMENT REVISION ARCHIVE/);
   assert.match(syncWorkflow, /git status --porcelain -- data/);
