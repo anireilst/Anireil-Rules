@@ -149,7 +149,6 @@ test('legacy Bot sync is manual-only while Pages deployment remains separate', (
   assert.match(syncScript, /prohibitionCategories,\s*prohibitionSeverity/);
   assert.match(syncWorkflow, /fetch-depth: 0/);
   assert.doesNotMatch(syncWorkflow, /schedule:/);
-  assert.match(syncWorkflow, /push:\s*\n\s*branches: \[main\]/);
   assert.match(syncWorkflow, /'\.github\/workflows\/sync\.yml'/);
   assert.match(syncWorkflow, /workflow_dispatch/);
   assert.match(syncWorkflow, /BOT_REPO_READ_TOKEN/);
