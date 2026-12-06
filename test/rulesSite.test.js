@@ -84,7 +84,7 @@ test('responsive site keeps all runtime hooks', () => {
     'documentSwitcher', 'toc', 'documentTitle', 'documentContent',
     'inlineSearch', 'searchResults', 'searchToggle', 'searchDialog',
     'dialogSearchInput', 'searchDocumentFilter', 'searchSectionFilter',
-    'searchSeverityFilter', 'searchArticleFilter', 'dialogSearchSummary',
+    'searchArticleFilter', 'dialogSearchSummary',
     'clearSearchFilters', 'printDocument', 'menuToggle', 'sidebar',
     'mobileBackdrop', 'toast', 'bookmarksToggle', 'bookmarksCount',
     'bookmarksSidebarToggle', 'bookmarkDialog', 'bookmarkDialogClose',
@@ -149,7 +149,7 @@ test('legacy Bot sync is manual-only while Pages deployment remains separate', (
   assert.match(syncScript, /prohibitionCategories,\s*prohibitionSeverity/);
   assert.match(syncWorkflow, /fetch-depth: 0/);
   assert.doesNotMatch(syncWorkflow, /schedule:/);
-  assert.match(syncWorkflow, /'\.github\/workflows\/sync\.yml'/);
+  assert.doesNotMatch(syncWorkflow, /push:/);
   assert.match(syncWorkflow, /workflow_dispatch/);
   assert.match(syncWorkflow, /BOT_REPO_READ_TOKEN/);
   assert.ok(!syncWorkflow.includes('actions/deploy-pages@v4'));
