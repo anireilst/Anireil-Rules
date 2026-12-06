@@ -442,10 +442,13 @@ async function handleApi(request, response, url) {
 
       const now = new Date();
       const next = normalizeDocument(body.document);
-      await drafts.updateOne(
-        { _id: 'bpa' },
+      const updateResult = await drafts.updateOne(
+        { _id: 'bpa', updatedAt: current.updatedAt },
         { $set: { ...next, status: 'draft', updatedAt: now } }
       );
+      if (!updateResult.modifiedCount) {
+        return sendJson(response, 409, { error: 'Черновик уже изменён в другой сессии. Обнови страницу.' });
+      }
       return sendJson(response, 200, { ok: true, updatedAt: now });
     }
 
