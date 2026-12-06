@@ -1065,7 +1065,7 @@ function renderSearchSectionFilter() {
 
   const allOption = document.createElement('option');
   allOption.value = '';
-  allOption.textContent = 'Все главы и категории';
+  allOption.textContent = 'Все главы';
   elements.searchSectionFilter.append(allOption);
 
   options.forEach(function (item) {
@@ -1086,7 +1086,6 @@ function renderDialogSearch(query) {
     normalize(query) ||
     filters.documentId ||
     filters.sectionKey ||
-    filters.severity ||
     normalize(filters.articleId)
   );
   const results = searchRules(query, filters);
@@ -1095,7 +1094,7 @@ function renderDialogSearch(query) {
 
   if (!hasCriteria) {
     elements.dialogSearchSummary.textContent =
-      'Поиск по документам, главам, категориям, уровням и номерам статей.';
+      'Поиск по главам, названиям и номерам статей.';
     return;
   }
 
