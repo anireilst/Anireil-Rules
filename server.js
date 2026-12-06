@@ -180,6 +180,7 @@ function validateDocument(document) {
   const articleIds = new Set();
 
   for (const chapter of document.chapters) {
+    if (!chapter || typeof chapter !== 'object' || Array.isArray(chapter)) return 'Найдена некорректная глава.';
     const number = Number(chapter.number);
     if (!Number.isInteger(number) || number < 1 || number > 99 || chapterNumbers.has(number)) {
       return 'Номер каждой главы должен быть целым, уникальным числом от 1 до 99.';
@@ -189,8 +190,8 @@ function validateDocument(document) {
     if (typeof chapter.title !== 'string' || !chapter.title.trim() || chapter.title.length > 180) {
       return 'У главы ' + number + ' некорректное название.';
     }
-    if (!Array.isArray(chapter.articles) || chapter.articles.length > 200) {
-      return 'У главы ' + number + ' некорректный список статей.';
+    if (!Array.isArray(chapter.articles) || chapter.articles.length < 1 || chapter.articles.length > 200) {
+      return 'В главе ' + number + ' должна быть хотя бы одна статья (не более 200).';
     }
 
     for (const article of chapter.articles) {
@@ -445,7 +446,7 @@ async function handleApi(request, response, url) {
         return sendJson(response, 429, { error: 'Слишком много попыток. Попробуй позже.' });
       }
       const body = await readJson(request);
-      if (!safeEqual(body.password || '', ADMIN_PASSWORD)) {
+      if (!safeEqual(body && body.password || '', ADMIN_PASSWORD)) {
         recordLoginFailure(request);
         return sendJson(response, 401, { error: 'Неверный пароль.' });
       }
@@ -505,7 +506,7 @@ async function handleApi(request, response, url) {
 
     if (url.pathname === '/api/admin/revisions' && request.method === 'GET') {
       const revisions = await (await getRevisionCollection())
-        .find({ documentId: 'bpa' })
+        .find({ documentId: 'bpa' }, { projection: { snapshot: 0, changes: 0 } })
         .sort({ edition: -1 })
         .limit(100)
         .toArray();
@@ -529,11 +530,6 @@ async function handleApi(request, response, url) {
       if (validationError) return sendJson(response, 400, { error: validationError });
       if (!draft.chapters.length) return sendJson(response, 400, { error: 'Добавь хотя бы одну главу перед публикацией.' });
 
-      if (body.expectedUpdatedAt && draft.updatedAt &&
-          new Date(body.expectedUpdatedAt).getTime() !== new Date(draft.updatedAt).getTime()) {
-        return sendJson(response, 409, { error: 'Черновик изменился в другой сессии. Обнови страницу перед публикацией.' });
-      }
-
       const publishedCollection = await getPublishedCollection();
       const revisions = await getRevisionCollection();
       const session = mongoClient.startSession();
@@ -541,10 +537,18 @@ async function handleApi(request, response, url) {
 
       try {
         await session.withTransaction(async () => {
+          const currentDraft = await drafts.findOne({ _id: 'bpa' }, { session });
+          if (!currentDraft) throw Object.assign(new Error('Черновик не найден.'), { statusCode: 404 });
+          if (body.expectedUpdatedAt && currentDraft.updatedAt &&
+              new Date(body.expectedUpdatedAt).getTime() !== new Date(currentDraft.updatedAt).getTime()) {
+            throw Object.assign(new Error('Черновик изменился в другой сессии. Обнови страницу перед публикацией.'), { statusCode: 409 });
+          }
+          const currentValidationError = validateDocument(currentDraft);
+          if (currentValidationError) throw Object.assign(new Error(currentValidationError), { statusCode: 400 });
           const previous = await publishedCollection.findOne({ _id: 'bpa' }, { session });
           const edition = previous ? previous.edition + 1 : 1;
           const publishedAt = new Date();
-          const snapshot = normalizeDocument(draft);
+          const snapshot = normalizeDocument(currentDraft);
           const changes = diffDocuments(previous, snapshot);
           const revisionId = new ObjectId();
 
@@ -583,14 +587,23 @@ async function handleApi(request, response, url) {
 
     const restoreMatch = url.pathname.match(/^\/api\/admin\/restore\/([a-f0-9]{24})$/i);
     if (restoreMatch && request.method === 'POST') {
+      const body = await readJson(request);
       const revision = await (await getRevisionCollection()).findOne({ _id: new ObjectId(restoreMatch[1]), documentId: 'bpa' });
       if (!revision) return sendJson(response, 404, { error: 'Редакция не найдена.' });
+      const drafts = await getDraftCollection();
+      const current = await drafts.findOne({ _id: 'bpa' });
+      if (!current) return sendJson(response, 409, { error: 'Черновик не найден. Обнови страницу.' });
+      if (body.expectedUpdatedAt && current.updatedAt &&
+          new Date(body.expectedUpdatedAt).getTime() !== new Date(current.updatedAt).getTime()) {
+        return sendJson(response, 409, { error: 'Черновик изменился в другой сессии. Обнови страницу.' });
+      }
       const now = new Date();
-      await (await getDraftCollection()).updateOne(
-        { _id: 'bpa' },
+      const result = await drafts.updateOne(
+        { _id: 'bpa', updatedAt: current.updatedAt },
         { $set: { ...revision.snapshot, _id: 'bpa', status: 'draft', updatedAt: now, sourceEdition: revision.edition } },
-        { upsert: true }
+        { upsert: false }
       );
+      if (!result.modifiedCount) return sendJson(response, 409, { error: 'Черновик уже изменился. Обнови страницу.' });
       return sendJson(response, 200, { ok: true, restoredEdition: revision.edition, updatedAt: now });
     }
 
