@@ -101,10 +101,11 @@ test('responsive site keeps all runtime hooks', () => {
 
 test('application supports routing, global search and direct links', () => {
   assert.doesNotThrow(() => new Function(script));
-  assert.match(script, /fetch\('\.\/data\/rules\.json'/);
+  assert.match(script, /fetch\(apiBase \+ '\/api\/rules'/);
   assert.match(script, /window\.addEventListener\('hashchange'/);
   assert.match(script, /navigator\.clipboard/);
   assert.match(script, /function searchRules\(/);
+  assert.match(script, /state\.data\.bpa\.chapters/);
   assert.match(script, /function getAdvancedSearchFilters\(/);
   assert.match(script, /function renderSearchSectionFilter\(/);
   assert.match(script, /sectionKey/);
