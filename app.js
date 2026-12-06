@@ -2,7 +2,7 @@ const bookmarkStore = window.AnireilBookmarks;
 
 const state = {
   data: null,
-  currentDocument: 'constitution',
+  currentDocument: 'bpa',
   currentArticle: null,
   searchIndex: [],
   bookmarks: [],
@@ -33,7 +33,6 @@ const elements = {
   printDocument: document.querySelector('#printDocument'),
   searchDocumentFilter: document.querySelector('#searchDocumentFilter'),
   searchSectionFilter: document.querySelector('#searchSectionFilter'),
-  searchSeverityFilter: document.querySelector('#searchSeverityFilter'),
   searchArticleFilter: document.querySelector('#searchArticleFilter'),
   clearSearchFilters: document.querySelector('#clearSearchFilters'),
   dialogSearchSummary: document.querySelector('#dialogSearchSummary'),
@@ -59,9 +58,7 @@ const elements = {
 };
 
 const documentCodes = {
-  constitution: 'AR-CN',
-  codex: 'AR-CX',
-  prohibitions: 'AR-PI'
+  bpa: 'AR-BPA'
 };
 
 function getDocumentMeta(id) {
@@ -71,6 +68,9 @@ function getDocumentMeta(id) {
 }
 
 function getDocumentSections(id) {
+  if (id === 'bpa') return state.data.bpa.chapters.map(function (chapter) {
+    return { chapter: chapter.number, title: chapter.title, articles: chapter.articles };
+  });
   if (id === 'constitution') return state.data.constitution;
   if (id === 'codex') return state.data.codex;
 
@@ -167,7 +167,7 @@ function pluralize(number, one, few, many) {
 
 function parseRoute() {
   const raw = decodeURIComponent(window.location.hash.replace(/^#/, ''));
-  if (!raw) return { document: 'constitution', article: null };
+  if (!raw) return { document: 'bpa', article: null };
 
   const parts = raw.split('/');
   const valid = state.data.meta.documents.some(function (item) {
@@ -175,7 +175,7 @@ function parseRoute() {
   });
 
   return {
-    document: valid ? parts[0] : 'constitution',
+    document: valid ? parts[0] : 'bpa',
     article: valid && parts[1] ? parts.slice(1).join('/') : null
   };
 }
@@ -232,9 +232,7 @@ function renderDocumentSwitcher() {
     subtitle.textContent =
       doc.id === 'constitution'
         ? 'Основной документ'
-        : doc.id === 'codex'
-          ? 'Правила поведения'
-          : 'Перечень нарушений';
+        : 'Единый документ';
 
     copy.append(title, subtitle);
     button.append(docIndex, copy);
@@ -926,7 +924,6 @@ function searchRules(query, filters) {
   const hasFilters = Boolean(
     activeFilters.documentId ||
     activeFilters.sectionKey ||
-    activeFilters.severity ||
     activeFilters.articleId
   );
 
@@ -960,7 +957,6 @@ function searchRules(query, filters) {
       if (!item.matchesAll) return false;
       if (activeFilters.documentId && item.documentId !== activeFilters.documentId) return false;
       if (activeFilters.sectionKey && item.sectionKey !== activeFilters.sectionKey) return false;
-      if (activeFilters.severity && String(item.severity || '') !== activeFilters.severity) return false;
       if (activeFilters.articleId && !normalize(item.id).includes(normalize(activeFilters.articleId))) return false;
       return true;
     })
@@ -1043,7 +1039,6 @@ function getAdvancedSearchFilters() {
   return {
     documentId: elements.searchDocumentFilter.value,
     sectionKey: elements.searchSectionFilter.value,
-    severity: elements.searchSeverityFilter.value,
     articleId: elements.searchArticleFilter.value
   };
 }
@@ -1070,7 +1065,7 @@ function renderSearchSectionFilter() {
 
   const allOption = document.createElement('option');
   allOption.value = '';
-  allOption.textContent = 'Все главы и категории';
+  allOption.textContent = 'Все главы';
   elements.searchSectionFilter.append(allOption);
 
   options.forEach(function (item) {
@@ -1091,7 +1086,6 @@ function renderDialogSearch(query) {
     normalize(query) ||
     filters.documentId ||
     filters.sectionKey ||
-    filters.severity ||
     normalize(filters.articleId)
   );
   const results = searchRules(query, filters);
@@ -1100,7 +1094,7 @@ function renderDialogSearch(query) {
 
   if (!hasCriteria) {
     elements.dialogSearchSummary.textContent =
-      'Поиск по документам, главам, категориям, уровням и номерам статей.';
+      'Поиск по главам, названиям и номерам статей.';
     return;
   }
 
@@ -1224,17 +1218,12 @@ elements.searchSectionFilter.addEventListener('change', function () {
   renderDialogSearch(elements.dialogSearchInput.value);
 });
 
-elements.searchSeverityFilter.addEventListener('change', function () {
-  renderDialogSearch(elements.dialogSearchInput.value);
-});
-
 elements.searchArticleFilter.addEventListener('input', function () {
   renderDialogSearch(elements.dialogSearchInput.value);
 });
 
 elements.clearSearchFilters.addEventListener('click', function () {
   elements.searchDocumentFilter.value = '';
-  elements.searchSeverityFilter.value = '';
   elements.searchArticleFilter.value = '';
   renderSearchSectionFilter();
   renderDialogSearch(elements.dialogSearchInput.value);
@@ -1333,7 +1322,10 @@ function showParticipantRulesNotice() {
 
 async function loadRules() {
   try {
-    const response = await fetch('./data/rules.json', { cache: 'no-store' });
+    let apiBase = (document.querySelector('meta[name="rules-api-url"]')?.content || '').trim();
+    while (apiBase.endsWith('/')) apiBase = apiBase.slice(0, -1);
+    if (!apiBase) throw new Error('Не настроен адрес сервера базы правил.');
+    const response = await fetch(apiBase + '/api/rules', { cache: 'no-store' });
     if (!response.ok) throw new Error('Rules data request failed');
 
     state.data = await response.json();
@@ -1346,7 +1338,6 @@ async function loadRules() {
     state.currentArticle = route.article;
 
     renderCurrentDocument();
-    showParticipantRulesNotice();
 
     if (state.currentArticle) {
       highlightCurrentArticle();

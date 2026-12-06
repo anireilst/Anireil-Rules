@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#252a2e">
-  <meta name="description" content="Официальная база правил Anireil: Конституция, Кодекс и Индекс запретов.">
-  <title>Anireil Rules — официальная база правил</title>
+  <meta name="description" content="Официальная База правил Anireil.">
+  <title>БПА — официальная база правил Anireil</title>
+  <meta name="rules-api-url" content="https://anireil-bot-0ygc.onrender.com">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -15,7 +16,7 @@
   <div class="ambient ambient-right" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="#constitution" aria-label="Anireil Rules — главная">
+    <a class="brand" href="#bpa" aria-label="Anireil Rules — главная">
       <span class="brand-mark" aria-hidden="true">A<span></span></span>
       <span class="brand-copy">
         <strong>ANIREIL</strong>
@@ -24,9 +25,7 @@
     </a>
 
     <nav class="desktop-doc-nav" aria-label="Документы">
-      <a href="#constitution" data-doc-link="constitution">Конституция</a>
-      <a href="#codex" data-doc-link="codex">Кодекс</a>
-      <a href="#prohibitions" data-doc-link="prohibitions">Индекс</a>
+      <a href="#bpa" data-doc-link="bpa">БПА</a>
       <a href="./history.html">История</a>
     </nav>
 
@@ -92,7 +91,7 @@
 
       <div class="sidebar-source">
         <span class="source-dot" aria-hidden="true"></span>
-        <span>Источник: Anireil-Bot / rules</span>
+        <span>Источник: база правил Anireil</span>
       </div>
     </aside>
 
@@ -100,10 +99,10 @@
       <aside id="participantRulesNotice" class="participant-rules-notice" aria-label="Информация о документах" hidden>
         <span class="participant-rules-notice-mark" aria-hidden="true">i</span>
         <div class="participant-rules-notice-copy">
-          <strong>Правила для участников находятся в разделе «Кодекс».</strong>
-          <p>Конституция закрепляет основные принципы и права, а Индекс запретов содержит перечень нарушений и уровней тяжести.</p>
+          <strong>Все действующие правила собраны в Базе правил Anireil.</strong>
+          <p>Документ объединяет права, обязанности, запреты и порядок модерации.</p>
         </div>
-        <a class="participant-rules-notice-link" href="#codex" data-doc-link="codex">Открыть Кодекс</a>
+        <a class="participant-rules-notice-link" href="#bpa" data-doc-link="bpa">Открыть БПА</a>
         <button class="participant-rules-notice-close" type="button" aria-label="Закрыть уведомление">×</button>
       </aside>
 
@@ -116,7 +115,7 @@
 
           <h1 id="documentTitle">Загружаем правила</h1>
           <p id="documentDescription" class="document-description">
-            Подготавливаем действующую редакцию документов Anireil.
+            Подготавливаем действующую редакцию Базы правил Anireil.
           </p>
 
           <label class="inline-search" for="inlineSearch">
@@ -125,7 +124,7 @@
               <path d="m15.7 15.7 4.1 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
             </svg>
             <input id="inlineSearch" type="search" placeholder="Найти статью, правило или номер..." autocomplete="off" spellcheck="false">
-            <span class="search-scope">по всем документам</span>
+            <span class="search-scope">по всем главам и статьям</span>
           </label>
         </div>
 
@@ -148,7 +147,7 @@
           </div>
           <div class="summary-status">
             <span></span>
-            <p>Текст загружен из официального источника правил</p>
+            <p>Опубликованная редакция БПА</p>
           </div>
         </aside>
       </section>
@@ -168,7 +167,7 @@
       <section class="reading-section">
         <div class="reading-heading">
           <div>
-            <span class="section-kicker">CURRENT DOCUMENT</span>
+            <span class="section-kicker">OFFICIAL RULES</span>
             <h2 id="readingTitle">Содержание</h2>
           </div>
           <div class="reading-actions">
@@ -179,7 +178,7 @@
 
         <div id="loadingState" class="state-card">Загружаем документы...</div>
         <div id="errorState" class="state-card error" hidden>
-          Не удалось загрузить правила. Обнови страницу или проверь файл data/rules.json.
+          Не удалось загрузить опубликованную БПА. Попробуй обновить страницу позже.
         </div>
         <div id="documentContent" class="document-content" tabindex="-1" hidden></div>
       </section>
@@ -195,17 +194,9 @@
   </div>
 
   <nav class="mobile-document-nav" aria-label="Разделы базы правил">
-    <a class="mobile-doc-tab" href="#constitution" data-doc-link="constitution">
+    <a class="mobile-doc-tab" href="#bpa" data-doc-link="bpa">
       <span class="mobile-doc-tab-index">01</span>
-      <span class="mobile-doc-tab-label">Конституция</span>
-    </a>
-    <a class="mobile-doc-tab" href="#codex" data-doc-link="codex">
-      <span class="mobile-doc-tab-index">02</span>
-      <span class="mobile-doc-tab-label">Кодекс</span>
-    </a>
-    <a class="mobile-doc-tab" href="#prohibitions" data-doc-link="prohibitions">
-      <span class="mobile-doc-tab-index">03</span>
-      <span class="mobile-doc-tab-label">Индекс запретов</span>
+      <span class="mobile-doc-tab-label">БПА</span>
     </a>
   </nav>
 
@@ -231,27 +222,14 @@
           <span>Документ</span>
           <select id="searchDocumentFilter">
             <option value="">Все документы</option>
-            <option value="constitution">Конституция</option>
-            <option value="codex">Кодекс</option>
-            <option value="prohibitions">Индекс запретов</option>
+            <option value="bpa">БПА</option>
           </select>
         </label>
 
         <label class="search-filter" for="searchSectionFilter">
-          <span>Глава / категория</span>
+          <span>Глава</span>
           <select id="searchSectionFilter">
             <option value="">Все главы и категории</option>
-          </select>
-        </label>
-
-        <label class="search-filter" for="searchSeverityFilter">
-          <span>Уровень тяжести</span>
-          <select id="searchSeverityFilter">
-            <option value="">Любой уровень</option>
-            <option value="1">1 — Незначительное</option>
-            <option value="2">2 — Существенное</option>
-            <option value="3">3 — Серьёзное</option>
-            <option value="4">4 — Критическое</option>
           </select>
         </label>
 
@@ -263,7 +241,7 @@
 
       <div class="search-filter-footer">
         <p id="dialogSearchSummary" class="search-dialog-summary">
-          Поиск по документам, главам, категориям, уровням и номерам статей.
+          Поиск по главам, названиям и номерам статей.
         </p>
         <button id="clearSearchFilters" class="text-button" type="button">Сбросить фильтры</button>
       </div>

@@ -265,7 +265,7 @@ test('published history index and every referenced snapshot are present', () => 
   }
 });
 
-test('history page exposes document selection, changes and full revision views', () => {
+test('BPA history page loads published revisions and full snapshots from API', () => {
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'history.html'), 'utf8');
   const script = fs.readFileSync(path.join(root, 'history.js'), 'utf8');
@@ -276,10 +276,11 @@ test('history page exposes document selection, changes and full revision views',
   assert.match(html, /id="historyTimeline"/);
   assert.match(script, /function renderChanges/);
   assert.match(script, /function renderSnapshot/);
-  assert.match(script, /fetch\('\.\/data\/history\.json'/);
+  assert.ok(script.includes("fetch(API_BASE + '/api/history'"));
+  assert.ok(script.includes("fetch(API_BASE + '/' + revision.snapshot"));
   assert.match(styles, /DOCUMENT REVISION ARCHIVE/);
   assert.match(syncWorkflow, /git status --porcelain -- data/);
-  assert.ok(syncWorkflow.includes('cron: "*/5 * * * *"'));
+  assert.doesNotMatch(syncWorkflow, /schedule:/);
   assert.ok(syncWorkflow.includes('path: sync-artifact\n          if-no-files-found: error'));
   assert.ok(syncWorkflow.includes('test -f sync-artifact/data/rules.json'));
   assert.ok(syncWorkflow.includes('test -f sync-artifact/data/history.json'));

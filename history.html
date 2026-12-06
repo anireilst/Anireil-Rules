@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#30353a">
-  <meta name="description" content="История редакций Конституции, Кодекса и Индекса запретов Anireil.">
-  <title>История изменений — Anireil Rules</title>
+  <meta name="description" content="Архив опубликованных редакций Базы правил Anireil.">
+  <meta name="rules-api-url" content="https://anireil-bot-0ygc.onrender.com">
+  <title>История БПА — Anireil Rules</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="history-page">
@@ -15,7 +16,7 @@
   <div class="ambient ambient-right" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="brand" href="./index.html#constitution" aria-label="Anireil Rules — к документам">
+    <a class="brand" href="./index.html#bpa" aria-label="Anireil Rules — к документам">
       <span class="brand-mark" aria-hidden="true">A<span></span></span>
       <span class="brand-copy">
         <strong>ANIREIL</strong>
@@ -24,9 +25,7 @@
     </a>
 
     <nav class="desktop-doc-nav" aria-label="Документы">
-      <a href="./index.html#constitution">Конституция</a>
-      <a href="./index.html#codex">Кодекс</a>
-      <a href="./index.html#prohibitions">Индекс</a>
+      <a href="./index.html#bpa">БПА</a>
       <a href="./history.html" class="active" aria-current="page">История</a>
     </nav>
 
@@ -41,19 +40,19 @@
         <span class="section-kicker">ANIREIL / CHANGELOG</span>
         <h1 id="historyTitle">История изменений</h1>
         <p>
-          Архив редакций Конституции, Кодекса и Индекса запретов.
-          Новые записи появляются автоматически после обновления официальных правил в Anireil-Bot.
+          Архив опубликованных редакций единой Базы правил Anireil.
+          Каждая публикация сохраняется отдельно и доступна для просмотра.
         </p>
         <div class="history-source-line">
           <span class="history-source-dot" aria-hidden="true"></span>
-          Официальный источник: Anireil-Bot / rules
+          Официальный источник: база правил Anireil
         </div>
       </div>
 
       <aside class="history-hero-aside" aria-label="Состояние архива">
         <span class="history-aside-label">ДОКУМЕНТОВ В АРХИВЕ</span>
         <strong id="historyDocumentCount">—</strong>
-        <span>отслеживаются автоматически</span>
+        <span>опубликованных редакций БПА</span>
         <p id="historyLastSync">Загружаем сведения об архиве...</p>
       </aside>
     </section>
@@ -63,15 +62,13 @@
         <div>
           <span class="section-kicker">REVISION REGISTER</span>
           <h2 id="historySectionTitle">Журнал редакций</h2>
-          <p>Выбери документ, чтобы посмотреть его редакции, изменения и сохранённые тексты.</p>
+          <p>Здесь доступны опубликованные редакции, их описания и сохранённые тексты.</p>
         </div>
 
         <label class="history-filter" for="historyDocumentFilter">
           <span>Документ</span>
           <select id="historyDocumentFilter">
-            <option value="constitution">Конституция</option>
-            <option value="codex">Кодекс</option>
-            <option value="prohibitions">Индекс запретов</option>
+            <option value="bpa">База правил Anireil</option>
           </select>
         </label>
       </div>
@@ -89,17 +86,9 @@
   </main>
 
   <nav class="mobile-document-nav" aria-label="Разделы базы правил">
-    <a class="mobile-doc-tab" href="./index.html#constitution">
+    <a class="mobile-doc-tab" href="./index.html#bpa">
       <span class="mobile-doc-tab-index">01</span>
-      <span class="mobile-doc-tab-label">Конституция</span>
-    </a>
-    <a class="mobile-doc-tab" href="./index.html#codex">
-      <span class="mobile-doc-tab-index">02</span>
-      <span class="mobile-doc-tab-label">Кодекс</span>
-    </a>
-    <a class="mobile-doc-tab" href="./index.html#prohibitions">
-      <span class="mobile-doc-tab-index">03</span>
-      <span class="mobile-doc-tab-label">Индекс запретов</span>
+      <span class="mobile-doc-tab-label">БПА</span>
     </a>
   </nav>
 

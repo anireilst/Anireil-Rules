@@ -84,7 +84,7 @@ test('responsive site keeps all runtime hooks', () => {
     'documentSwitcher', 'toc', 'documentTitle', 'documentContent',
     'inlineSearch', 'searchResults', 'searchToggle', 'searchDialog',
     'dialogSearchInput', 'searchDocumentFilter', 'searchSectionFilter',
-    'searchSeverityFilter', 'searchArticleFilter', 'dialogSearchSummary',
+    'searchArticleFilter', 'dialogSearchSummary',
     'clearSearchFilters', 'printDocument', 'menuToggle', 'sidebar',
     'mobileBackdrop', 'toast', 'bookmarksToggle', 'bookmarksCount',
     'bookmarksSidebarToggle', 'bookmarkDialog', 'bookmarkDialogClose',
@@ -101,10 +101,11 @@ test('responsive site keeps all runtime hooks', () => {
 
 test('application supports routing, global search and direct links', () => {
   assert.doesNotThrow(() => new Function(script));
-  assert.match(script, /fetch\('\.\/data\/rules\.json'/);
+  assert.match(script, /fetch\(apiBase \+ '\/api\/rules'/);
   assert.match(script, /window\.addEventListener\('hashchange'/);
   assert.match(script, /navigator\.clipboard/);
   assert.match(script, /function searchRules\(/);
+  assert.match(script, /state\.data\.bpa\.chapters/);
   assert.match(script, /function getAdvancedSearchFilters\(/);
   assert.match(script, /function renderSearchSectionFilter\(/);
   assert.match(script, /sectionKey/);
@@ -131,7 +132,7 @@ test('Rules typography keeps articles readable and visually hierarchical', () =>
 
 
 
-test('Rules archive syncs source changes and delegates Pages deployment once', () => {
+test('legacy Bot sync is manual-only while Pages deployment remains separate', () => {
   const syncScript = fs.readFileSync(path.join(root, 'scripts', 'sync-rules.js'), 'utf8');
   const syncWorkflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'sync.yml'), 'utf8');
   const pagesWorkflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'pages.yml'), 'utf8');
@@ -147,10 +148,10 @@ test('Rules archive syncs source changes and delegates Pages deployment once', (
   assert.match(syncScript, /delete sharedDocument\.version/);
   assert.match(syncScript, /prohibitionCategories,\s*prohibitionSeverity/);
   assert.match(syncWorkflow, /fetch-depth: 0/);
-  assert.match(syncWorkflow, /schedule:/);
-  assert.match(syncWorkflow, /push:\s*\n\s*branches: \[main\]/);
-  assert.match(syncWorkflow, /'\.github\/workflows\/sync\.yml'/);
+  assert.doesNotMatch(syncWorkflow, /schedule:/);
+  assert.doesNotMatch(syncWorkflow, /push:/);
   assert.match(syncWorkflow, /workflow_dispatch/);
+  assert.match(syncWorkflow, /BOT_REPO_READ_TOKEN/);
   assert.ok(!syncWorkflow.includes('actions/deploy-pages@v4'));
   assert.match(pagesWorkflow, /push:[\s\S]*?branches:\s*\[main\]/);
   assert.match(pagesWorkflow, /actions\/deploy-pages@v4/);

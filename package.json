@@ -10,6 +10,6 @@
     "sync:check": "node scripts/sync-rules.js ./source-bot --check"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   }
 }

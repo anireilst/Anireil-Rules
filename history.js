@@ -1,8 +1,12 @@
 'use strict';
 
+let API_BASE = (document.querySelector('meta[name="rules-api-url"]')?.content || '').trim();
+
+while (API_BASE.endsWith('/')) API_BASE = API_BASE.slice(0, -1);
+
 const state = {
   data: null,
-  currentDocument: 'constitution'
+  currentDocument: 'bpa'
 };
 
 const elements = {
@@ -232,7 +236,7 @@ function renderSnapshot(viewer, snapshot) {
 }
 
 async function loadSnapshot(revision, viewer) {
-  const response = await fetch('./' + revision.snapshot, { cache: 'no-store' });
+  const response = await fetch(API_BASE + '/' + revision.snapshot, { cache: 'no-store' });
   if (!response.ok) throw new Error('Не удалось загрузить архивную редакцию.');
 
   const snapshot = await response.json();
@@ -360,6 +364,16 @@ function renderDocument() {
     return;
   }
 
+  if (!documentHistory.revisions || !documentHistory.revisions.length) {
+    elements.status.hidden = false;
+    elements.status.textContent = 'Опубликованных редакций пока нет.';
+    elements.stats.replaceChildren();
+    renderTimeline(documentHistory);
+    elements.documentCount.textContent = '01';
+    elements.lastSync.textContent = 'Архив ожидает первой публикации.';
+    return;
+  }
+
   elements.status.hidden = true;
   renderStats(documentHistory);
   renderTimeline(documentHistory);
@@ -380,7 +394,7 @@ function selectDocument(documentId, updateHash) {
 
 async function loadHistory() {
   try {
-    const response = await fetch('./data/history.json', { cache: 'no-store' });
+    const response = await fetch(API_BASE + '/api/history', { cache: 'no-store' });
     if (!response.ok) throw new Error('Не удалось загрузить архив редакций.');
 
     state.data = await response.json();
@@ -388,7 +402,7 @@ async function loadHistory() {
     const requestedDocument = decodeURIComponent(window.location.hash.replace(/^#/, ''));
     const initialDocument = state.data.documents[requestedDocument]
       ? requestedDocument
-      : 'constitution';
+      : 'bpa';
 
     elements.documentFilter.addEventListener('change', function () {
       selectDocument(elements.documentFilter.value, true);
