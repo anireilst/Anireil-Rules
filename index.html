@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#252a2e">
-  <meta name="description" content="Официальная база правил Anireil: Конституция, Кодекс и Индекс запретов.">
-  <title>Anireil Rules — официальная база правил</title>
+  <meta name="description" content="Официальная База правил Anireil.">
+  <title>БПА — официальная база правил Anireil</title>
+  <meta name="rules-api-url" content="https://anireil-rules-api.onrender.com">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -24,9 +25,7 @@
     </a>
 
     <nav class="desktop-doc-nav" aria-label="Документы">
-      <a href="#constitution" data-doc-link="constitution">Конституция</a>
-      <a href="#codex" data-doc-link="codex">Кодекс</a>
-      <a href="#prohibitions" data-doc-link="prohibitions">Индекс</a>
+      <a href="#bpa" data-doc-link="bpa">БПА</a>
       <a href="./history.html">История</a>
     </nav>
 
@@ -92,7 +91,7 @@
 
       <div class="sidebar-source">
         <span class="source-dot" aria-hidden="true"></span>
-        <span>Источник: Anireil-Bot / rules</span>
+        <span>Источник: база правил Anireil</span>
       </div>
     </aside>
 
@@ -100,10 +99,10 @@
       <aside id="participantRulesNotice" class="participant-rules-notice" aria-label="Информация о документах" hidden>
         <span class="participant-rules-notice-mark" aria-hidden="true">i</span>
         <div class="participant-rules-notice-copy">
-          <strong>Правила для участников находятся в разделе «Кодекс».</strong>
-          <p>Конституция закрепляет основные принципы и права, а Индекс запретов содержит перечень нарушений и уровней тяжести.</p>
+          <strong>Все действующие правила собраны в Базе правил Anireil.</strong>
+          <p>Документ объединяет права, обязанности, запреты и порядок модерации.</p>
         </div>
-        <a class="participant-rules-notice-link" href="#codex" data-doc-link="codex">Открыть Кодекс</a>
+        <a class="participant-rules-notice-link" href="#bpa" data-doc-link="bpa">Открыть БПА</a>
         <button class="participant-rules-notice-close" type="button" aria-label="Закрыть уведомление">×</button>
       </aside>
 
@@ -179,7 +178,7 @@
 
         <div id="loadingState" class="state-card">Загружаем документы...</div>
         <div id="errorState" class="state-card error" hidden>
-          Не удалось загрузить правила. Обнови страницу или проверь файл data/rules.json.
+          Не удалось загрузить опубликованную БПА. Попробуй обновить страницу позже.
         </div>
         <div id="documentContent" class="document-content" tabindex="-1" hidden></div>
       </section>
@@ -195,17 +194,9 @@
   </div>
 
   <nav class="mobile-document-nav" aria-label="Разделы базы правил">
-    <a class="mobile-doc-tab" href="#constitution" data-doc-link="constitution">
+    <a class="mobile-doc-tab" href="#bpa" data-doc-link="bpa">
       <span class="mobile-doc-tab-index">01</span>
-      <span class="mobile-doc-tab-label">Конституция</span>
-    </a>
-    <a class="mobile-doc-tab" href="#codex" data-doc-link="codex">
-      <span class="mobile-doc-tab-index">02</span>
-      <span class="mobile-doc-tab-label">Кодекс</span>
-    </a>
-    <a class="mobile-doc-tab" href="#prohibitions" data-doc-link="prohibitions">
-      <span class="mobile-doc-tab-index">03</span>
-      <span class="mobile-doc-tab-label">Индекс запретов</span>
+      <span class="mobile-doc-tab-label">БПА</span>
     </a>
   </nav>
 
@@ -231,9 +222,7 @@
           <span>Документ</span>
           <select id="searchDocumentFilter">
             <option value="">Все документы</option>
-            <option value="constitution">Конституция</option>
-            <option value="codex">Кодекс</option>
-            <option value="prohibitions">Индекс запретов</option>
+            <option value="bpa">БПА</option>
           </select>
         </label>
 
