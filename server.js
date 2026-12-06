@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { MongoClient, ObjectId } = require('mongodb');
+const { validateDocument, normalizeDocument, diffDocuments } = require('./lib/bpa-schema');
 
 const PORT = Number(process.env.PORT || 10000);
 const DATABASE_NAME = process.env.DATABASE_NAME || 'anireil_rules';
@@ -160,128 +161,6 @@ function safeEqual(left, right) {
   const leftBuffer = Buffer.from(String(left));
   const rightBuffer = Buffer.from(String(right));
   return leftBuffer.length === rightBuffer.length && crypto.timingSafeEqual(leftBuffer, rightBuffer);
-}
-
-function validateDocument(document) {
-  if (!document || typeof document !== 'object' || Array.isArray(document)) {
-    return 'Документ имеет неверный формат.';
-  }
-  if (typeof document.title !== 'string' || !document.title.trim() || document.title.length > 160) {
-    return 'Укажи корректное название документа.';
-  }
-  if (typeof document.description !== 'string' || document.description.length > 500) {
-    return 'Описание слишком длинное.';
-  }
-  if (!Array.isArray(document.chapters) || document.chapters.length > 60) {
-    return 'Количество глав должно быть от 0 до 60.';
-  }
-
-  const chapterNumbers = new Set();
-  const articleIds = new Set();
-
-  for (const chapter of document.chapters) {
-    if (!chapter || typeof chapter !== 'object' || Array.isArray(chapter)) return 'Найдена некорректная глава.';
-    const number = Number(chapter.number);
-    if (!Number.isInteger(number) || number < 1 || number > 99 || chapterNumbers.has(number)) {
-      return 'Номер каждой главы должен быть целым, уникальным числом от 1 до 99.';
-    }
-    chapterNumbers.add(number);
-
-    if (typeof chapter.title !== 'string' || !chapter.title.trim() || chapter.title.length > 180) {
-      return 'У главы ' + number + ' некорректное название.';
-    }
-    if (!Array.isArray(chapter.articles) || chapter.articles.length < 1 || chapter.articles.length > 200) {
-      return 'В главе ' + number + ' должна быть хотя бы одна статья (не более 200).';
-    }
-
-    for (const article of chapter.articles) {
-      if (!article || typeof article !== 'object') return 'В главе ' + number + ' найдена некорректная статья.';
-      const id = String(article.id || '').trim();
-      if (!/^\d{1,2}\.\d{1,3}$/.test(id) || articleIds.has(id)) {
-        return 'Номер статьи «' + (id || 'пусто') + '» неверен или повторяется.';
-      }
-      articleIds.add(id);
-      if (typeof article.title !== 'string' || !article.title.trim() || article.title.length > 200) {
-        return 'У статьи ' + id + ' некорректное название.';
-      }
-      if (typeof article.text !== 'string' || !article.text.trim() || article.text.length > 12000) {
-        return 'У статьи ' + id + ' отсутствует текст или он слишком длинный.';
-      }
-    }
-  }
-
-  return null;
-}
-
-function normalizeDocument(document) {
-  return {
-    _id: 'bpa',
-    title: document.title.trim(),
-    shortTitle: 'БПА',
-    description: document.description.trim(),
-    chapters: document.chapters
-      .slice()
-      .sort((a, b) => Number(a.number) - Number(b.number))
-      .map((chapter) => ({
-        number: Number(chapter.number),
-        title: chapter.title.trim(),
-        articles: chapter.articles.map((article) => ({
-          id: String(article.id).trim(),
-          title: article.title.trim(),
-          text: article.text.trim()
-        }))
-      }))
-  };
-}
-
-function diffDocuments(previous, next) {
-  const collect = (document) => {
-    const articles = new Map();
-    for (const chapter of (document && document.chapters) || []) {
-      for (const article of chapter.articles || []) {
-        articles.set(article.id, {
-          article,
-          sectionTitle: chapter.title
-        });
-      }
-    }
-    return articles;
-  };
-
-  const oldArticles = collect(previous);
-  const newArticles = collect(next);
-  const ids = new Set([...oldArticles.keys(), ...newArticles.keys()]);
-  const changes = [];
-
-  for (const id of ids) {
-    const beforeEntry = oldArticles.get(id);
-    const afterEntry = newArticles.get(id);
-    if (!beforeEntry || !afterEntry) {
-      const selected = afterEntry || beforeEntry;
-      changes.push({
-        type: afterEntry ? 'added' : 'removed',
-        articleId: id,
-        title: selected.article.title,
-        before: beforeEntry ? { article: beforeEntry.article, sectionTitle: beforeEntry.sectionTitle } : null,
-        after: afterEntry ? { article: afterEntry.article, sectionTitle: afterEntry.sectionTitle } : null
-      });
-      continue;
-    }
-
-    const contentChanged = JSON.stringify(beforeEntry.article) !== JSON.stringify(afterEntry.article);
-    const sectionChanged = beforeEntry.sectionTitle !== afterEntry.sectionTitle;
-    if (contentChanged || sectionChanged) {
-      changes.push({
-        type: sectionChanged && !contentChanged ? 'moved' : 'modified',
-        articleId: id,
-        title: afterEntry.article.title,
-        before: { article: beforeEntry.article, sectionTitle: beforeEntry.sectionTitle },
-        after: { article: afterEntry.article, sectionTitle: afterEntry.sectionTitle }
-      });
-    }
-  }
-
-  return changes;
 }
 
 function toPublicRules(document) {
@@ -526,7 +405,7 @@ async function handleApi(request, response, url) {
       const drafts = await getDraftCollection();
       const draft = await drafts.findOne({ _id: 'bpa' });
       if (!draft) return sendJson(response, 404, { error: 'Черновик не найден.' });
-      const validationError = validateDocument(draft);
+      const validationError = validateDocument(draft, { requireComplete: true });
       if (validationError) return sendJson(response, 400, { error: validationError });
       if (!draft.chapters.length) return sendJson(response, 400, { error: 'Добавь хотя бы одну главу перед публикацией.' });
 
@@ -543,7 +422,7 @@ async function handleApi(request, response, url) {
               new Date(body.expectedUpdatedAt).getTime() !== new Date(currentDraft.updatedAt).getTime()) {
             throw Object.assign(new Error('Черновик изменился в другой сессии. Обнови страницу перед публикацией.'), { statusCode: 409 });
           }
-          const currentValidationError = validateDocument(currentDraft);
+          const currentValidationError = validateDocument(currentDraft, { requireComplete: true });
           if (currentValidationError) throw Object.assign(new Error(currentValidationError), { statusCode: 400 });
           const previous = await publishedCollection.findOne({ _id: 'bpa' }, { session });
           const edition = previous ? previous.edition + 1 : 1;
