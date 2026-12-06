@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a12">
+  <meta name="description" content="Закрытая панель управления Базой правил Anireil.">
+  <title>Редактор БПА — Anireil</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./editor.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <main class="auth-screen" id="authScreen">
+    <form class="auth-card" id="loginForm">
+      <a class="brand" href="/" aria-label="Anireil Rules">
+        <span class="brand-mark">A</span>
+        <span><strong>ANIREIL</strong><small>RULES EDITOR</small></span>
+      </a>
+      <span class="eyebrow">ЗАКРЫТАЯ ПАНЕЛЬ</span>
+      <h1>Вход в редактор</h1>
+      <p>Управление Базой правил Anireil доступно только администрации.</p>
+      <label for="passwordInput">Пароль администратора</label>
+      <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="16" required placeholder="Введите пароль">
+      <button class="button button-primary button-wide" type="submit" id="loginButton">Войти</button>
+      <p class="form-message" id="loginMessage" role="status"></p>
+      <a class="back-link" href="https://anireilst.github.io/Anireil-Rules/">Вернуться к правилам</a>
+    </form>
+  </main>
+
+  <div class="app" id="editorApp" hidden>
+    <header class="topbar">
+      <a class="brand" href="https://anireilst.github.io/Anireil-Rules/">
+        <span class="brand-mark">A</span>
+        <span><strong>ANIREIL</strong><small>RULES / EDITOR</small></span>
+      </a>
+      <div class="topbar-center">
+        <span class="eyebrow">БАЗА ПРАВИЛ ANIREIL</span>
+        <strong>Редактор документа</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="save-state" id="saveState">Изменения не сохранены</span>
+        <button class="button button-quiet" id="logoutButton" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="left-rail">
+        <div class="rail-heading">
+          <div><span class="eyebrow">STRUCTURE</span><h2>Структура</h2></div>
+          <span class="count-pill" id="chapterCount">0</span>
+        </div>
+        <button class="button button-secondary button-wide" type="button" id="addChapterButton">＋ Добавить главу</button>
+        <nav class="chapter-list" id="chapterList" aria-label="Главы БПА"></nav>
+        <div class="rail-divider"></div>
+        <div class="rail-heading history-heading">
+          <div><span class="eyebrow">VERSIONS</span><h2>Редакции</h2></div>
+          <button class="icon-button" type="button" id="reloadHistoryButton" aria-label="Обновить историю">↻</button>
+        </div>
+        <div class="revision-list" id="revisionList">
+          <p class="muted small">История появится после первой публикации.</p>
+        </div>
+      </aside>
+
+      <section class="editor-main">
+        <div class="editor-heading">
+          <div>
+            <span class="eyebrow">DOCUMENT / BPA</span>
+            <h1>База правил Anireil</h1>
+            <p>Черновик можно редактировать без изменения опубликованной версии.</p>
+          </div>
+          <a class="button button-quiet" href="https://anireilst.github.io/Anireil-Rules/" target="_blank" rel="noreferrer">Публичный сайт ↗</a>
+        </div>
+
+        <section class="document-settings">
+          <div class="section-title"><div><span class="eyebrow">DOCUMENT DETAILS</span><h2>Сведения о документе</h2></div></div>
+          <label>Название документа<input id="documentTitle" maxlength="160" required></label>
+          <label>Краткое описание<textarea id="documentDescription" rows="2" maxlength="500"></textarea></label>
+        </section>
+
+        <section class="chapter-editor" id="chapterEditor">
+          <div class="empty-state" id="emptyChapterState">
+            <span class="empty-mark">01</span>
+            <h2>Пока нет глав</h2>
+            <p>Добавь первую главу, чтобы начать наполнять документ.</p>
+            <button class="button button-primary" type="button" id="emptyAddChapterButton">Добавить первую главу</button>
+          </div>
+          <div id="activeChapterEditor" hidden>
+            <div class="section-title chapter-title-row">
+              <div><span class="eyebrow" id="chapterEyebrow">CHAPTER 01</span><h2 id="chapterHeading">Глава</h2></div>
+              <div class="chapter-actions">
+                <button class="icon-button" type="button" id="moveChapterUp" title="Переместить выше" aria-label="Переместить главу выше">↑</button>
+                <button class="icon-button" type="button" id="moveChapterDown" title="Переместить ниже" aria-label="Переместить главу ниже">↓</button>
+                <button class="button button-danger-quiet" type="button" id="deleteChapterButton">Удалить главу</button>
+              </div>
+            </div>
+            <div class="chapter-fields">
+              <label>Название главы<input id="chapterTitle" maxlength="180"></label>
+              <label class="number-field">Номер главы<input id="chapterNumber" type="number" min="1" max="99"></label>
+            </div>
+            <div class="article-heading-row">
+              <div><span class="eyebrow">ARTICLES</span><h3>Статьи главы</h3></div>
+              <button class="button button-secondary" type="button" id="addArticleButton">＋ Добавить статью</button>
+            </div>
+            <div class="article-editor-list" id="articleEditorList"></div>
+          </div>
+        </section>
+
+        <footer class="editor-footer">
+          <div><span class="status-dot"></span><span id="publicationInfo">Опубликованная редакция пока отсутствует</span></div>
+          <div class="footer-actions">
+            <button class="button button-secondary" type="button" id="saveDraftButton">Сохранить черновик</button>
+            <button class="button button-primary" type="button" id="publishButton">Опубликовать редакцию</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="publish-dialog" id="publishDialog">
+    <form method="dialog" id="publishForm">
+      <span class="eyebrow">NEW EDITION</span>
+      <h2>Публикация БПА</h2>
+      <p>Новая редакция станет доступна всем посетителям публичного сайта. Предыдущая будет сохранена в архиве.</p>
+      <label for="publishSummary">Краткое описание изменений</label>
+      <textarea id="publishSummary" rows="3" maxlength="300" placeholder="Например: первая публикация БПА"></textarea>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel">Отмена</button>
+        <button class="button button-primary" id="confirmPublishButton" value="confirm">Опубликовать</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
