@@ -258,7 +258,11 @@ function toPublicRules(document) {
       publication
     },
     bpa: {
-      chapters: document.chapters
+      chapters: document.chapters.map((chapter) => ({
+        chapter: chapter.number,
+        title: chapter.title,
+        articles: chapter.articles
+      }))
     }
   };
 }
@@ -351,9 +355,32 @@ async function handleApi(request, response, url) {
             publishedAt: item.publishedAt,
             summary: item.summary,
             changeCount: item.changeCount || 0,
-            articleCount: item.articleCount || 0
+            articleCount: item.articleCount || 0,
+            snapshot: 'api/revisions/' + String(item._id) + '/snapshot'
           }))
         }
+      }
+    }, { 'Access-Control-Allow-Origin': request.headers.origin || '*' });
+  }
+
+  const snapshotMatch = url.pathname.match(/^\/api\/revisions\/([a-f0-9]{24})\/snapshot$/i);
+  if (snapshotMatch && request.method === 'GET') {
+    if (request.headers.origin && !ALLOWED_ORIGINS.has(request.headers.origin)) {
+      return sendJson(response, 403, { error: 'Origin is not allowed.' });
+    }
+    const revision = await (await getRevisionCollection()).findOne({
+      _id: new ObjectId(snapshotMatch[1]),
+      documentId: 'bpa'
+    });
+    if (!revision) return sendJson(response, 404, { error: 'Архивная редакция не найдена.' });
+    return sendJson(response, 200, {
+      edition: revision.edition,
+      publishedAt: revision.publishedAt,
+      content: {
+        sections: revision.snapshot.chapters.map((chapter) => ({
+          title: chapter.title,
+          articles: chapter.articles
+        }))
       }
     }, { 'Access-Control-Allow-Origin': request.headers.origin || '*' });
   }
