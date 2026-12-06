@@ -233,6 +233,56 @@ function normalizeDocument(document) {
   };
 }
 
+function diffDocuments(previous, next) {
+  const collect = (document) => {
+    const articles = new Map();
+    for (const chapter of (document && document.chapters) || []) {
+      for (const article of chapter.articles || []) {
+        articles.set(article.id, {
+          article,
+          sectionTitle: chapter.title
+        });
+      }
+    }
+    return articles;
+  };
+
+  const oldArticles = collect(previous);
+  const newArticles = collect(next);
+  const ids = new Set([...oldArticles.keys(), ...newArticles.keys()]);
+  const changes = [];
+
+  for (const id of ids) {
+    const beforeEntry = oldArticles.get(id);
+    const afterEntry = newArticles.get(id);
+    if (!beforeEntry || !afterEntry) {
+      const selected = afterEntry || beforeEntry;
+      changes.push({
+        type: afterEntry ? 'added' : 'removed',
+        articleId: id,
+        title: selected.article.title,
+        before: beforeEntry ? { article: beforeEntry.article, sectionTitle: beforeEntry.sectionTitle } : null,
+        after: afterEntry ? { article: afterEntry.article, sectionTitle: afterEntry.sectionTitle } : null
+      });
+      continue;
+    }
+
+    const contentChanged = JSON.stringify(beforeEntry.article) !== JSON.stringify(afterEntry.article);
+    const sectionChanged = beforeEntry.sectionTitle !== afterEntry.sectionTitle;
+    if (contentChanged || sectionChanged) {
+      changes.push({
+        type: sectionChanged && !contentChanged ? 'moved' : 'modified',
+        articleId: id,
+        title: afterEntry.article.title,
+        before: { article: beforeEntry.article, sectionTitle: beforeEntry.sectionTitle },
+        after: { article: afterEntry.article, sectionTitle: afterEntry.sectionTitle }
+      });
+    }
+  }
+
+  return changes;
+}
+
 function toPublicRules(document) {
   const publication = {
     edition: document.edition,
@@ -356,6 +406,7 @@ async function handleApi(request, response, url) {
             summary: item.summary,
             changeCount: item.changeCount || 0,
             articleCount: item.articleCount || 0,
+            changes: item.changes || [],
             snapshot: 'api/revisions/' + String(item._id) + '/snapshot'
           }))
         }
@@ -478,36 +529,56 @@ async function handleApi(request, response, url) {
       if (validationError) return sendJson(response, 400, { error: validationError });
       if (!draft.chapters.length) return sendJson(response, 400, { error: 'Добавь хотя бы одну главу перед публикацией.' });
 
+      if (body.expectedUpdatedAt && draft.updatedAt &&
+          new Date(body.expectedUpdatedAt).getTime() !== new Date(draft.updatedAt).getTime()) {
+        return sendJson(response, 409, { error: 'Черновик изменился в другой сессии. Обнови страницу перед публикацией.' });
+      }
+
       const publishedCollection = await getPublishedCollection();
-      const previous = await publishedCollection.findOne({ _id: 'bpa' });
-      const edition = previous ? previous.edition + 1 : 1;
-      const publishedAt = new Date();
-      const snapshot = normalizeDocument(draft);
-      const revisionId = new ObjectId();
+      const revisions = await getRevisionCollection();
+      const session = mongoClient.startSession();
+      let publication;
 
-      await (await getRevisionCollection()).insertOne({
-        _id: revisionId,
-        documentId: 'bpa',
-        edition,
-        publishedAt,
-        summary: String(body.summary || '').trim().slice(0, 300) || ('Опубликована редакция № ' + edition + '.'),
-        articleCount: snapshot.chapters.reduce((count, chapter) => count + chapter.articles.length, 0),
-        changeCount: 0,
-        snapshot
-      });
+      try {
+        await session.withTransaction(async () => {
+          const previous = await publishedCollection.findOne({ _id: 'bpa' }, { session });
+          const edition = previous ? previous.edition + 1 : 1;
+          const publishedAt = new Date();
+          const snapshot = normalizeDocument(draft);
+          const changes = diffDocuments(previous, snapshot);
+          const revisionId = new ObjectId();
 
-      await publishedCollection.updateOne(
-        { _id: 'bpa' },
-        { $set: { ...snapshot, edition, revisionId: String(revisionId), status: 'published', publishedAt } },
-        { upsert: true }
-      );
+          await revisions.insertOne({
+            _id: revisionId,
+            documentId: 'bpa',
+            edition,
+            publishedAt,
+            summary: String(body.summary || '').trim().slice(0, 300) || ('Опубликована редакция № ' + edition + '.'),
+            articleCount: snapshot.chapters.reduce((count, chapter) => count + chapter.articles.length, 0),
+            changeCount: changes.length,
+            changes,
+            snapshot
+          }, { session });
 
-      await drafts.updateOne(
-        { _id: 'bpa' },
-        { $set: { sourceEdition: edition, updatedAt: new Date(), status: 'draft' } }
-      );
+          await publishedCollection.updateOne(
+            { _id: 'bpa' },
+            { $set: { ...snapshot, edition, revisionId: String(revisionId), status: 'published', publishedAt } },
+            { upsert: true, session }
+          );
 
-      return sendJson(response, 200, { ok: true, edition, publishedAt });
+          await drafts.updateOne(
+            { _id: 'bpa' },
+            { $set: { sourceEdition: edition, updatedAt: new Date(), status: 'draft' } },
+            { session }
+          );
+
+          publication = { edition, publishedAt };
+        });
+      } finally {
+        await session.endSession();
+      }
+
+      return sendJson(response, 200, { ok: true, ...publication });
     }
 
     const restoreMatch = url.pathname.match(/^\/api\/admin\/restore\/([a-f0-9]{24})$/i);
