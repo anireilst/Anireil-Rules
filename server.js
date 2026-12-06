@@ -369,9 +369,10 @@ async function handleApi(request, response, url) {
 
       const now = new Date();
       const next = normalizeDocument(body.document);
+      const { _id: ignoredDraftId, ...draftFields } = next;
       const updateResult = await drafts.updateOne(
         { _id: 'bpa', updatedAt: current.updatedAt },
-        { $set: { ...next, status: 'draft', updatedAt: now } }
+        { $set: { ...draftFields, status: 'draft', updatedAt: now } }
       );
       if (!updateResult.modifiedCount) {
         return sendJson(response, 409, { error: 'Черновик уже изменён в другой сессии. Обнови страницу.' });
@@ -439,9 +440,10 @@ async function handleApi(request, response, url) {
             snapshot
           }, { session });
 
+          const { _id: ignoredPublishedId, ...publishedFields } = snapshot;
           await publishedCollection.updateOne(
             { _id: 'bpa' },
-            { $set: { ...snapshot, edition, revisionId: String(revisionId), status: 'published', publishedAt } },
+            { $set: { ...publishedFields, edition, revisionId: String(revisionId), status: 'published', publishedAt } },
             { upsert: true, session }
           );
 
@@ -473,9 +475,11 @@ async function handleApi(request, response, url) {
         return sendJson(response, 409, { error: 'Черновик изменился в другой сессии. Обнови страницу.' });
       }
       const now = new Date();
+      const restoredSnapshot = { ...revision.snapshot };
+      delete restoredSnapshot._id;
       const result = await drafts.updateOne(
         { _id: 'bpa', updatedAt: current.updatedAt },
-        { $set: { ...revision.snapshot, _id: 'bpa', status: 'draft', updatedAt: now, sourceEdition: revision.edition } },
+        { $set: { ...restoredSnapshot, status: 'draft', updatedAt: now, sourceEdition: revision.edition } },
         { upsert: false }
       );
       if (!result.modifiedCount) return sendJson(response, 409, { error: 'Черновик уже изменился. Обнови страницу.' });
