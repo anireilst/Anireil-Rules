@@ -262,7 +262,7 @@ function addChapter() {
   state.document.chapters.push({
     number,
     title: 'Новая глава',
-    articles: [{ id: number + '.1', title: 'Новое правило', text: 'Текст правила.' }]
+    articles: []
   });
   state.document.chapters.sort((a, b) => a.number - b.number);
   state.selectedChapter = state.document.chapters.findIndex((chapter) => chapter.number === number);
@@ -281,8 +281,8 @@ function addArticle() {
   while (existing.includes(next)) next += 1;
   chapter.articles.push({
     id: prefix + next,
-    title: 'Новое правило',
-    text: 'Текст правила.'
+    title: '',
+    text: ''
   });
   markDirty();
   renderActiveChapter();
@@ -303,6 +303,14 @@ function moveChapter(offset) {
   if (target < 0 || target >= state.document.chapters.length) return;
   const chapters = state.document.chapters;
   [chapters[state.selectedChapter], chapters[target]] = [chapters[target], chapters[state.selectedChapter]];
+  chapters.forEach((chapter, index) => {
+    const nextNumber = index + 1;
+    chapter.number = nextNumber;
+    chapter.articles.forEach((article, articleIndex) => {
+      const suffix = String(article.id).split('.')[1] || String(articleIndex + 1);
+      article.id = nextNumber + '.' + suffix;
+    });
+  });
   state.selectedChapter = target;
   markDirty();
   renderChapterList();
@@ -337,7 +345,7 @@ async function publishDraft(event) {
     const summary = elements.publishSummary.value.trim();
     const result = await api('/api/admin/publish', {
       method: 'POST',
-      body: JSON.stringify({ summary })
+      body: JSON.stringify({ summary, expectedUpdatedAt: state.updatedAt })
     });
     state.publishedEdition = result.edition;
     state.dirty = false;
@@ -390,7 +398,7 @@ async function restoreRevision(revision) {
   try {
     const result = await api('/api/admin/restore/' + encodeURIComponent(revision.id), {
       method: 'POST',
-      body: JSON.stringify({})
+      body: JSON.stringify({ expectedUpdatedAt: state.updatedAt })
     });
     await loadEditor();
     showToast('Редакция № ' + result.restoredEdition + ' загружена в черновик.');
