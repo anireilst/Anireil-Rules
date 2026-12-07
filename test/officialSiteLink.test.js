@@ -30,7 +30,7 @@ test('revision history has the same footer destination without changing document
   const footer = historyHtml.slice(start, end);
   assert.equal((footer.match(/class="footer-home-link"/g) || []).length, 1);
   assert.ok(footer.includes('href="' + homeUrl + '"'));
-  assert.doesNotMatch(historyHtml.slice(0, start), 'href="' + homeUrl + '"');
+  assert.ok(!historyHtml.slice(0, start).includes('href="' + homeUrl + '"'));
 });
 
 test('community link remains subtle, keyboard-accessible, and responsive', () => {
