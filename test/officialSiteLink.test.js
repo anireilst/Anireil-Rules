@@ -18,7 +18,7 @@ test('rules reader links back to the community site from its footer', () => {
   const footer = indexHtml.slice(start, end);
   assert.equal((footer.match(/class="footer-home-link"/g) || []).length, 1);
   assert.ok(footer.includes('href="' + homeUrl + '"'));
-  assert.doesNotMatch(indexHtml.slice(0, start), 'class="footer-home-link"');
+  assert.doesNotMatch(indexHtml.slice(0, start), /class="footer-home-link"/);
 });
 
 test('revision history has the same footer destination without changing document navigation', () => {
