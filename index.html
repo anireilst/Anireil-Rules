@@ -177,9 +177,27 @@
         </div>
 
         <div id="loadingState" class="state-card">Загружаем документы...</div>
-        <div id="errorState" class="state-card error" hidden>
-          Не удалось загрузить опубликованную БПА. Попробуйте <a href="#" onclick="location.reload(); return false;">Обновить страницу</a>
-        </div>
+        <p class="error-message">
+  Не удалось загрузить опубликованную БПА. Попробуйте 
+  <a href="#" onclick="location.reload(); return false;" class="reload-link">Обновить страницу</a>
+</p>
+
+<style>
+  .reload-link {
+    color: #2563eb; /* Акцентный синий; замените на фирменный цвет Anireil, если он другой */
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1.5px solid #2563eb;
+    padding-bottom: 1px;
+    transition: opacity 0.2s, background-color 0.2s;
+  }
+
+  .reload-link:hover {
+    background-color: rgba(37, 99, 235, 0.08);
+    border-radius: 3px;
+  }
+</style>
+
         <div id="documentContent" class="document-content" tabindex="-1" hidden></div>
       </section>
 
