@@ -918,7 +918,7 @@ button {
 
 .article-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -939,7 +939,10 @@ button {
 }
 
 .article-card h4 {
+  min-width: 0;
   margin: 0;
+  display: flex;
+  align-items: center;
   color: #e6deee;
   font-size: 0.94rem;
   font-weight: 670;
@@ -4862,15 +4865,15 @@ body::before {
 }
 
 .article-toggle-chevron {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(192, 157, 246, 0.16);
-  border-radius: 10px;
-  background: rgba(132, 88, 200, 0.07);
-  color: #bda5e5;
+  border: 1px solid rgba(220, 226, 230, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #9ca7af;
   line-height: 0;
   transform: rotate(0deg);
   transition:
@@ -4887,16 +4890,16 @@ body::before {
 }
 
 .article-toggle:hover .article-toggle-chevron {
-  border-color: rgba(192, 157, 246, 0.30);
-  background: rgba(132, 88, 200, 0.13);
-  color: #e2d3fa;
+  border-color: rgba(220, 226, 230, 0.26);
+  background: rgba(230, 235, 238, 0.08);
+  color: #e2e7ea;
 }
 
 .article-card.is-expanded .article-toggle-chevron {
   transform: rotate(180deg);
-  background: rgba(132, 88, 200, 0.15);
-  border-color: rgba(192, 157, 246, 0.27);
-  color: #dfcff8;
+  background: rgba(176, 190, 199, 0.13);
+  border-color: rgba(176, 190, 199, 0.32);
+  color: #dce3e7;
 }
 
 .article-card.is-expanded {
@@ -4927,11 +4930,6 @@ body::before {
     gap: 7px;
   }
 
-  .article-toggle-chevron {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
