@@ -5190,3 +5190,76 @@ body::before {
     padding-bottom: 0 !important;
   }
 }
+
+
+/* Discreet route from the rules reader back to the Anireil community site. */
+.site-footer-meta {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+
+.footer-home-link {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid rgba(185, 156, 216, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.018);
+  color: #b4a8c4;
+  font-size: 0.67rem;
+  font-weight: 620;
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.footer-home-link:hover {
+  color: #e8e0f1;
+  border-color: rgba(185, 156, 216, 0.32);
+  background: rgba(153, 119, 190, 0.055);
+  text-decoration: none;
+}
+
+.footer-home-link svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.78;
+}
+
+.footer-home-link:focus-visible {
+  outline: 2px solid #d6c4ed;
+  outline-offset: 3px;
+}
+
+.history-footer-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.history-footer .footer-home-link {
+  color: #b4a8c4;
+  font-size: 0.67rem;
+  font-weight: 620;
+  text-decoration: none;
+}
+
+.history-footer .footer-home-link:hover {
+  color: #e8e0f1;
+  text-decoration: none;
+}
+
+@media (max-width: 820px) {
+  .site-footer-meta {
+    width: 100%;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 700px) {
+  .history-footer {
+    align-items: flex-start;
+  }
+}
