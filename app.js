@@ -656,7 +656,19 @@ function createArticleCard(article) {
   const chevron = document.createElement('span');
   chevron.className = 'article-toggle-chevron';
   chevron.setAttribute('aria-hidden', 'true');
-  chevron.textContent = '⌄';
+
+  const chevronIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chevronIcon.setAttribute('viewBox', '0 0 20 20');
+  chevronIcon.setAttribute('focusable', 'false');
+  const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  chevronPath.setAttribute('d', 'M5.5 7.5 10 12l4.5-4.5');
+  chevronPath.setAttribute('fill', 'none');
+  chevronPath.setAttribute('stroke', 'currentColor');
+  chevronPath.setAttribute('stroke-width', '1.8');
+  chevronPath.setAttribute('stroke-linecap', 'round');
+  chevronPath.setAttribute('stroke-linejoin', 'round');
+  chevronIcon.append(chevronPath);
+  chevron.append(chevronIcon);
 
   titleWrap.append(id, title);
   toggle.append(titleWrap, chevron);
