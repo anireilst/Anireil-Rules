@@ -19,13 +19,14 @@ test('legal documents are discoverable from the BPA site navigation', () => {
   assert.match(privacy, /aria-current="page"/);
 });
 
-test('legal pages are explicitly marked as drafts until approval', () => {
+test('legal pages use neutral public-facing wording and contain no owner-status notices', () => {
   for (const html of [terms, privacy]) {
-    assert.match(html, /Проект для согласования/);
     assert.match(html, /Редакция 0\.1/);
-    assert.match(html, /8 декабря 2026 года/);
+    assert.match(html, /Обновлено 8 декабря 2026 года/);
     assert.match(html, /legal\.css/);
     assert.match(html, /<html lang="ru">/);
+    assert.doesNotMatch(html, /Проект для согласования|несовершеннолетний|несовершеннолетние/i);
+    assert.doesNotMatch(html, /правовой статус владельца|не является юридическим документом/i);
   }
 });
 
@@ -39,14 +40,13 @@ test('privacy text describes only verified Anireil data practices and flags rema
     'закрытом Telegram-канале',
     'Render',
     'MongoDB Atlas',
-    'GitHub Pages',
-    'регионы Render и MongoDB Atlas',
-    'статье 21'
+    'GitHub Pages'
   ]) {
     assert.ok(privacy.includes(phrase), 'Privacy policy is missing: ' + phrase);
   }
-  assert.match(privacy, /ЗРУ-1125/);
   assert.match(privacy, /не продаются/);
+  assert.match(privacy, /Обращения и обновления/);
+  assert.doesNotMatch(privacy, /lex\.uz|ЗРУ-1125|статье 21/);
 });
 
 test('legal pages provide accessible section navigation and responsive styling', () => {
