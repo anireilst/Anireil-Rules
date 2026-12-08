@@ -9,10 +9,21 @@ const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
 const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'legal.css'), 'utf8');
 
-test('legal documents are discoverable from the BPA site navigation', () => {
-  for (const href of ['./terms.html', './privacy.html']) {
-    assert.ok(index.includes(href), 'index.html is missing ' + href);
+test('legal documents are available in the shared bottom navigation, not the sidebar', () => {
+  const sidebar = index.match(/<aside id="sidebar"[\s\S]*?<\/aside>/)?.[0] || '';
+  const bottomNav = index.match(/<nav class="mobile-document-nav"[\s\S]*?<\/nav>/)?.[0] || '';
+
+  assert.doesNotMatch(sidebar, /\.\/terms\.html|\.\/privacy\.html/);
+  assert.ok(bottomNav.includes('./terms.html'), 'bottom navigation is missing terms.html');
+  assert.ok(bottomNav.includes('./privacy.html'), 'bottom navigation is missing privacy.html');
+
+  for (const [html, href] of [[terms, './terms.html'], [privacy, './privacy.html']]) {
+    const nav = html.match(/<nav class="mobile-document-nav"[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.ok(nav.includes('./index.html#bpa'), 'legal page is missing the BPA tab');
+    assert.ok(nav.includes(href), 'legal page is missing its own tab');
+    assert.match(nav, /aria-current="page"/);
   }
+
   assert.match(terms, /Пользовательское соглашение/);
   assert.match(privacy, /Политика конфиденциальности/);
   assert.match(terms, /aria-current="page"/);
@@ -49,12 +60,15 @@ test('privacy text describes verified Anireil data practices', () => {
   assert.doesNotMatch(privacy, /lex\.uz|ЗРУ-1125|статье 21/);
 });
 
-test('legal pages provide accessible section navigation and responsive styling', () => {
+test('legal pages provide accessible section navigation and responsive graphite styling', () => {
   assert.match(terms, /aria-label="Оглавление пользовательского соглашения"/);
   assert.match(privacy, /aria-label="Оглавление политики конфиденциальности"/);
   assert.match(terms, /href="#scope"/);
   assert.match(privacy, /href="#contact"/);
+  assert.match(styles, /@media \(max-width: 1080px\)/);
   assert.match(styles, /@media \(max-width: 820px\)/);
   assert.match(styles, /@media \(max-width: 560px\)/);
   assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.match(styles, /#aeb8bf/);
+  assert.doesNotMatch(styles, /#bba0e6|#b99be8|#c4a5f0|rgba\(142, 104, 202/);
 });
