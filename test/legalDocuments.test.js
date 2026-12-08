@@ -33,7 +33,7 @@ test('privacy text describes only verified Anireil data practices and flags rema
   for (const phrase of [
     'Telegram ID',
     'Anireil ID',
-    'день и месяц',
+    'День и месяц',
     'локальном хранилище браузера',
     'до 7 дней',
     'закрытом Telegram-канале',
