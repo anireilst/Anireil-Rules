@@ -30,7 +30,7 @@ test('legal pages use neutral public-facing wording and contain no owner-status 
   }
 });
 
-test('privacy text describes only verified Anireil data practices and flags remaining checks', () => {
+test('privacy text describes verified Anireil data practices', () => {
   for (const phrase of [
     'Telegram ID',
     'Anireil ID',
@@ -53,7 +53,7 @@ test('legal pages provide accessible section navigation and responsive styling',
   assert.match(terms, /aria-label="Оглавление пользовательского соглашения"/);
   assert.match(privacy, /aria-label="Оглавление политики конфиденциальности"/);
   assert.match(terms, /href="#scope"/);
-  assert.match(privacy, /href="#minors"/);
+  assert.match(privacy, /href="#contact"/);
   assert.match(styles, /@media \(max-width: 820px\)/);
   assert.match(styles, /@media \(max-width: 560px\)/);
   assert.match(styles, /prefers-reduced-motion: reduce/);
