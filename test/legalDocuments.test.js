@@ -41,7 +41,7 @@ test('privacy text describes only verified Anireil data practices and flags rema
     'MongoDB Atlas',
     'GitHub Pages',
     'регионы Render и MongoDB Atlas',
-    'статья 21'
+    'статье 21'
   ]) {
     assert.ok(privacy.includes(phrase), 'Privacy policy is missing: ' + phrase);
   }
